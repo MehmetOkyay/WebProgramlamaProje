@@ -1,6 +1,6 @@
 ﻿namespace WebProgramlamaProje.Models
 {
-    public class AsiKayitlari
+    public class AsiKaydi
     {
         public int id { get; set; }
         public String asiAdi { get; set; }

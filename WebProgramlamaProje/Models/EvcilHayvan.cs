@@ -7,6 +7,6 @@
         public string irk { get; set; }
         public DateTime dogumTarhi { get; set; }
         public string kilo { get; set; }
-        public List<AsiKayitlari> asiKayitlari { get; set; } = new List<AsiKayitlari>();
+        public List<AsiKaydi> asiKayitlari { get; set; } = new List<AsiKaydi>();
     }   
 }
