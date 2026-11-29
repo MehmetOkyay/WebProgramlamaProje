@@ -11,5 +11,6 @@
         public EvcilHayvan evcilHayvan { get; set; }
         public Veteriner veteriner { get; set; } 
         public Hizmet hizmet { get; set; }
+        public string? randevuNotu { get; set; }
     }
 }
