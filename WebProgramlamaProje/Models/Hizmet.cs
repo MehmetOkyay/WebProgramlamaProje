@@ -6,5 +6,6 @@
         public string hizmetAdi { get; set; }
         public int süreDakika { get; set; }
         public int ücreti { get; set; }
+        public Klinik? Klinik { get; set; }
     }
 }
