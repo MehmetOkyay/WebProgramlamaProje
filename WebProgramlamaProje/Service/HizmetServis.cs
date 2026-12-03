@@ -30,8 +30,8 @@ namespace WebProgramlamaProje.Service
             if (mevcutHizmet != null)
             {
                 mevcutHizmet.hizmetAdi = hizmet.hizmetAdi;
-                mevcutHizmet.süreDakika = hizmet.süreDakika;
-                mevcutHizmet.ücreti = hizmet.ücreti;
+                mevcutHizmet.sureDakika = hizmet.sureDakika;
+                mevcutHizmet.ucreti = hizmet.ucreti;
                 mevcutHizmet.klinik = hizmet.klinik;
             }
             return mevcutHizmet;

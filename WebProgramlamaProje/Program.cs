@@ -1,7 +1,13 @@
+using WebProgramlamaProje.Service;
+
 var builder = WebApplication.CreateBuilder(args);
 
 // Add services to the container.
 builder.Services.AddControllersWithViews();
+builder.Services.AddSingleton<IHizmetServis, HizmetServis>();
+builder.Services.AddSingleton<IVeterinerServis, VeterinerServis>();
+builder.Services.AddSingleton<IRandevuServis, RandevuServis>();
+builder.Services.AddSingleton<IEvcilHayvanServis, EvcilHayvanServis>();
 
 var app = builder.Build();
 

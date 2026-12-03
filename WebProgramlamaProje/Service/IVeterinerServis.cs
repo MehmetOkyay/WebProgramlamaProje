@@ -6,10 +6,10 @@ namespace WebProgramlamaProje.Service
     {
         public Veteriner ekle(Veteriner veteriner);
         public Veteriner guncelle(Veteriner veteriner);
-        public Veteriner sil(int id);
+        public void sil(int id);
         public List<Veteriner> veterinerListele();
         public Veteriner veterinerGetir(int id);
-        public List<Hizmet> hizmetListele();
+        public List<Hizmet> hizmetListele(int veterinerId);
         public MusaitZamanlar musaitZamanEkle(int veterinerId, DateOnly tarih, TimeOnly baslangicSaati, TimeOnly bitisSaati);
         public List<MusaitZamanlar> gunlukMusaitZamanListele(int veterinerId, DateOnly tarih);
         public List<MusaitZamanlar> tumMusaitZamanlariniGetir(int veterinerId);

@@ -4,8 +4,8 @@
     {
         public int id { get; set; }
         public string hizmetAdi { get; set; }
-        public int süreDakika { get; set; }
-        public int ücreti { get; set; }
+        public int sureDakika { get; set; }
+        public int ucreti { get; set; }
         public Klinik? klinik { get; set; }
     }
 }

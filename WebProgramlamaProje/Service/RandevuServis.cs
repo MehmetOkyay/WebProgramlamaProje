@@ -2,15 +2,47 @@
 
 namespace WebProgramlamaProje.Service
 {
-    public class RandevuServis
+    public class RandevuServis : IRandevuServis
     {
+        private IHizmetServis hizmetServis;
+        private IVeterinerServis veterinerServis;
+        public RandevuServis(IHizmetServis hizmetServis, IVeterinerServis veterinerServis)
+        {
+            this.hizmetServis = hizmetServis;
+            this.veterinerServis = veterinerServis;
+        }
+
         List<Randevu> randevuListe = new List<Randevu>();
         public RandevuDurumu randevuEkle(Randevu randevu)
         {
+            var hizmet = hizmetServis.hizmetGetir(randevu.hizmetId);
+            if (hizmet == null)
+                throw new Exception("Hizmet bulunamadı");
+
+            randevu.bitisZamani = randevu.baslangicZamani.AddMinutes(hizmet.sureDakika);
+
+            var musaitZamanlar = veterinerServis.gunlukMusaitZamanListele(randevu.veterinerId, randevu.randevuTarihi);
+
+            if (randevu.randevuTarihi < DateOnly.FromDateTime(DateTime.Now))
+                throw new Exception("Geçmiş tarihlerde randevu oluşturulamaz");
+
+            bool musaitMi = musaitZamanlar.Any(m => randevu.baslangicZamani >= m.baslangicSaati && randevu.bitisZamani <= m.bitisSaati);
+            if (!musaitMi)
+                throw new Exception("Seçilen saatler veterinerin müsait zamanları arasında değil");
+
+            bool cakismaVarMi = randevuListe.Any(r => r.veterinerId == randevu.veterinerId && r.randevuTarihi == randevu.randevuTarihi &&
+                ((randevu.baslangicZamani >= r.baslangicZamani && randevu.baslangicZamani < r.bitisZamani) ||
+                (randevu.bitisZamani > r.baslangicZamani && randevu.bitisZamani <= r.bitisZamani) ||
+                (randevu.baslangicZamani < r.baslangicZamani && randevu.bitisZamani > r.bitisZamani)));
+            if (cakismaVarMi)
+                throw new Exception("Seçilen saatler başka bir randevu ile çakışıyor");
+
             if (randevuListe.Count == 0)
                 randevu.id = 1;
             else
                 randevu.id = randevuListe.Max(r => r.id) + 1;
+
+            randevu.randevuDurumu = RandevuDurumu.Beklemede;
             randevuListe.Add(randevu);
             return RandevuDurumu.Beklemede;
         }
