@@ -6,7 +6,7 @@ namespace WebProgramlamaProje.Service
     {
         public RandevuDurumu randevuEkle(Randevu randevu);
         public void randevuSil(int id);
-        public Randevu randevuDuzenle(Randevu randevu);
+        public Randevu randevuGuncelle(Randevu randevu);
         public RandevuDurumu onayla(int id);
         public RandevuDurumu iptal(int id);
         public RandevuDurumu tamamla(int id);

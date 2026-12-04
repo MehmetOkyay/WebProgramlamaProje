@@ -5,7 +5,7 @@ namespace WebProgramlamaProje.Service
     public class EvcilHayvanServis : IEvcilHayvanServis
     {
         private List<EvcilHayvan> evcilHayvanListe = new List<EvcilHayvan>();
-        public EvcilHayvan ekle (EvcilHayvan evcilHayvan)
+        public EvcilHayvan evcilHayvanEkle (EvcilHayvan evcilHayvan)
         {
             if (evcilHayvanListe.Count == 0)
                 evcilHayvan.id = 1;
@@ -15,7 +15,7 @@ namespace WebProgramlamaProje.Service
             return evcilHayvan;
         }
 
-        public EvcilHayvan guncelle(EvcilHayvan evcilHayvan)
+        public EvcilHayvan evcilHayvanGuncelle(EvcilHayvan evcilHayvan)
         {
             var mevcutEvcilHayvan = evcilHayvanListe.FirstOrDefault(e => e.id == evcilHayvan.id);
             if (mevcutEvcilHayvan != null)
@@ -31,7 +31,7 @@ namespace WebProgramlamaProje.Service
             return mevcutEvcilHayvan;
         }
 
-        public void sil(int id)
+        public void evcilHayvanSil(int id)
         {
             var evcilHayvan = evcilHayvanListe.FirstOrDefault(e => e.id == id);
             if (evcilHayvan != null)

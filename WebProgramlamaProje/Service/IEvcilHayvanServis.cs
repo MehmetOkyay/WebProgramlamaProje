@@ -4,9 +4,9 @@ namespace WebProgramlamaProje.Service
 {
     public interface IEvcilHayvanServis
     {
-        public EvcilHayvan ekle(EvcilHayvan evcilHayvan);
-        public EvcilHayvan guncelle(EvcilHayvan evcilHayvan);
-        public void sil(int id);
+        public EvcilHayvan evcilHayvanEkle(EvcilHayvan evcilHayvan);
+        public EvcilHayvan evcilHayvanGuncelle(EvcilHayvan evcilHayvan);
+        public void  evcilHayvanSil(int id);
         public List<EvcilHayvan> evcilHayvanListele();
         public EvcilHayvan evcilHayvanGetir(int id);
         public List<AsiKaydi> asiKaydiListele(int evcilHayvanId);

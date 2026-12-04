@@ -4,9 +4,9 @@ namespace WebProgramlamaProje.Service
 {
     public interface IVeterinerServis
     {
-        public Veteriner ekle(Veteriner veteriner);
-        public Veteriner guncelle(Veteriner veteriner);
-        public void sil(int id);
+        public Veteriner veterinerEkle(Veteriner veteriner);
+        public Veteriner veterinerGuncelle(Veteriner veteriner);
+        public void veterinerSil(int id);
         public List<Veteriner> veterinerListele();
         public Veteriner veterinerGetir(int id);
         public List<Hizmet> hizmetListele(int veterinerId);

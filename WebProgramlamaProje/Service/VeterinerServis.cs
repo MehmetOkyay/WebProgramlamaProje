@@ -6,7 +6,7 @@ namespace WebProgramlamaProje.Service
     {
         List<Veteriner> veterinerListe = new List<Veteriner>();
 
-        public Veteriner ekle(Veteriner veteriner)
+        public Veteriner veterinerEkle(Veteriner veteriner)
         {
             if (veterinerListe.Count == 0)
                 veteriner.id = 1;
@@ -17,7 +17,7 @@ namespace WebProgramlamaProje.Service
             return veteriner;
         }
 
-        public Veteriner guncelle(Veteriner veteriner)
+        public Veteriner veterinerGuncelle(Veteriner veteriner)
         {
             var mevcutVeteriner = veterinerListe.FirstOrDefault(v => v.id == veteriner.id);
             if (mevcutVeteriner != null)
@@ -32,7 +32,7 @@ namespace WebProgramlamaProje.Service
             return mevcutVeteriner;
         }   
 
-        public void sil(int id)
+        public void veterinerSil(int id)
         {
             var veteriner = veterinerListe.FirstOrDefault(v => v.id == id);
             if (veteriner != null)

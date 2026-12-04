@@ -56,7 +56,7 @@ namespace WebProgramlamaProje.Service
             }
         }
 
-        public Randevu randevuDuzenle(Randevu randevu)
+        public Randevu randevuGuncelle(Randevu randevu)
         {
             var mevcutRandevu = randevuListe.FirstOrDefault(r => r.id == randevu.id);
             if (mevcutRandevu != null)
