@@ -1,0 +1,99 @@
+﻿@model List<WebProgramlamaProje.Models.EvcilHayvan>
+
+<h2>Hayvanlarım</h2>
+
+<div class="card mb-4">
+    <div class="card-header">Yeni Hayvan Ekle</div>
+    <div class="card-body">
+        <form asp-action="EvcilHayvanEkle" method="post" class="row g-2">
+            <input type="hidden" name="hayvanSahibiId" value="1" />
+
+            <div class="col-md-2">
+                <input name="ad" class="form-control" placeholder="Adı" />
+            </div>
+            <div class="col-md-2">
+                <input name="tur" class="form-control" placeholder="Tür (kedi, köpek...)" />
+            </div>
+            <div class="col-md-2">
+                <input name="irk" class="form-control" placeholder="Irk" />
+            </div>
+            <div class="col-md-1">
+                <select name="cinsiyet" class="form-select">
+                    <option value="Erkek">Erkek</option>
+                    <option value="Dişi">Dişi</option>
+                </select>
+            </div>
+            <div class="col-md-2">
+                <input name="dogumTarhi" type="date" class="form-control" />
+            </div>
+            <div class="col-md-2">
+                <input name="kilo" class="form-control" placeholder="Kilo (kg)" />
+            </div>
+            <div class="col-md-1">
+                <button type="submit" class="btn btn-success w-100">Ekle</button>
+            </div>
+        </form>
+    </div>
+</div>
+
+@if (!Model.Any())
+{
+    <p class="text-muted">Henüz kayıtlı hayvanınız yok.</p>
+}
+
+<div class="accordion" id="hayvanListesi">
+    @foreach (var h in Model)
+    {
+        <div class="accordion-item">
+            <h2 class="accordion-header">
+                <button class="accordion-button collapsed" type="button"
+                        data-bs-toggle="collapse" data-bs-target="#hayvan-@h.id">
+                    <strong>@h.ad</strong> &nbsp;-&nbsp;
+                    <small class="text-muted">@h.tur / @h.irk (@h.cinsiyet)</small>
+                </button>
+            </h2>
+            <div id="hayvan-@h.id" class="accordion-collapse collapse" data-bs-parent="#hayvanListesi">
+                <div class="accordion-body">
+
+                    <div class="row mb-3">
+                        <div class="col-md-2"><strong>Adı:</strong> @h.ad</div>
+                        <div class="col-md-2"><strong>Tür:</strong> @h.tur</div>
+                        <div class="col-md-2"><strong>Irk:</strong> @h.irk</div>
+                        <div class="col-md-2"><strong>Cinsiyet:</strong> @h.cinsiyet</div>
+                        <div class="col-md-2"><strong>Doğum:</strong> @h.dogumTarhi.ToString("dd.MM.yyyy")</div>
+                        <div class="col-md-2"><strong>Kilo:</strong> @h.kilo kg</div>
+                    </div>
+
+                    <h6>Aşı geçmişi</h6>
+                    @if (h.asiKayitlari.Any())
+                    {
+                        <table class="table table-sm">
+                            <thead>
+                                <tr><th>Aşı</th><th>Yapıldığı tarih</th><th>Sonraki doz</th></tr>
+                            </thead>
+                            <tbody>
+                                @foreach (var a in h.asiKayitlari.OrderByDescending(x => x.asiTarihi))
+                                {
+                                    <tr>
+                                        <td>@a.asiAdi</td>
+                                        <td>@a.asiTarihi.ToString("dd.MM.yyyy")</td>
+                                        <td>@a.sonrakiAsiTarihi.ToString("dd.MM.yyyy")</td>
+                                    </tr>
+                                }
+                            </tbody>
+                        </table>
+                    }
+                    else
+                    {
+                        <p class="text-muted">Henüz aşı kaydı yok.</p>
+                    }
+
+                    <a class="btn btn-sm btn-warning" asp-action="EvcilHayvanDuzenle" asp-route-id="@h.id">Düzenle</a>
+                    <form asp-action="EvcilHayvanSil" asp-route-id="@h.id" method="post" class="d-inline">
+                        <button type="submit" class="btn btn-sm btn-danger">Sil</button>
+                    </form>
+                </div>
+            </div>
+        </div>
+    }
+</div>

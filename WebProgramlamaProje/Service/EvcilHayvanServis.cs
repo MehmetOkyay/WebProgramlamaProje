@@ -20,6 +20,7 @@ namespace WebProgramlamaProje.Service
             var mevcutEvcilHayvan = evcilHayvanListe.FirstOrDefault(e => e.id == evcilHayvan.id);
             if (mevcutEvcilHayvan != null)
             {
+                mevcutEvcilHayvan.ad = evcilHayvan.ad;
                 mevcutEvcilHayvan.hayvanSahibiId = evcilHayvan.hayvanSahibiId;
                 mevcutEvcilHayvan.tur = evcilHayvan.tur;
                 mevcutEvcilHayvan.irk = evcilHayvan.irk;

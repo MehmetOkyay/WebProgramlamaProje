@@ -1,0 +1,44 @@
+﻿@model List<WebProgramlamaProje.Models.Veteriner>
+
+<h2>Veterinerler</h2>
+
+<a class="btn btn-primary mb-3" asp-action="veterinerEkle">Yeni Veteriner</a>
+
+<div class="accordion" id="veterinerListesi">
+    @foreach (var v in Model)
+    {
+        <div class="accordion-item">
+            <h2 class="accordion-header">
+                <button class="accordion-button collapsed" type="button"
+                        data-bs-toggle="collapse" data-bs-target="#vet-@v.id">
+                    @v.ad @v.soyad &nbsp;-&nbsp; <small class="text-muted">@v.uzmanlikAlani</small>
+                </button>
+            </h2>
+            <div id="vet-@v.id" class="accordion-collapse collapse" data-bs-parent="#veterinerListesi">
+                <div class="accordion-body">
+                    <p><strong>Uzmanlık alanı:</strong> @v.uzmanlikAlani</p>
+
+                    <p><strong>Verdiği hizmetler:</strong></p>
+                    @if (v.hizmet.Any())
+                    {
+                        <ul>
+                            @foreach (var h in v.hizmet)
+                            {
+                                <li>@h.hizmetAdi (@h.sureDakika dk)</li>
+                            }
+                        </ul>
+                    }
+                    else
+                    {
+                        <p class="text-muted">Henüz hizmet tanımlanmamış.</p>
+                    }
+
+                    <a class="btn btn-sm btn-warning" asp-action="veterinerDuzenle" asp-route-id="@v.id">Düzenle</a>
+                    <form asp-action="veterinerSil" asp-route-id="@v.id" method="post" class="d-inline">
+                        <button type="submit" class="btn btn-sm btn-danger">Sil</button>
+                    </form>
+                </div>
+            </div>
+        </div>
+    }
+</div>

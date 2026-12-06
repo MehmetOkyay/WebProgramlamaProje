@@ -1,0 +1,37 @@
+﻿@model List<WebProgramlamaProje.Models.Hizmet>
+
+<h2>Hizmetler</h2>
+
+@if (TempData["Mesaj"] != null)
+{
+    <div class="alert alert-success">@TempData["Mesaj"]</div>
+}
+
+<a class="btn btn-primary mb-3" asp-action="hizmetEkle">Yeni Hizmet</a>
+
+<table class="table table-striped">
+    <thead>
+        <tr>
+            <th>Hizmet</th>
+            <th>Süre (dk)</th>
+            <th>Ücret</th>
+            <th></th>
+        </tr>
+    </thead>
+    <tbody>
+        @foreach (var h in Model)
+        {
+            <tr>
+                <td>@h.hizmetAdi</td>
+                <td>@h.sureDakika</td>
+                <td>@h.ucreti ₺</td>
+                <td>
+                    <a class="btn btn-sm btn-warning" asp-action="hizmetDuzenle" asp-route-id="@h.id">Düzenle</a>
+                    <form asp-action="hizmetSil" asp-route-id="@h.id" method="post" class="d-inline">
+                        <button type="submit" class="btn btn-sm btn-danger">Sil</button>
+                    </form>
+                </td>
+            </tr>
+        }
+    </tbody>
+</table>

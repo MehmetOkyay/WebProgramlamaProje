@@ -3,6 +3,7 @@
     public class EvcilHayvan
     {
         public int id { get; set; }
+        public string ad { get; set; }
         public int hayvanSahibiId { get; set; }
         public string tur { get; set; }
         public string irk { get; set; }

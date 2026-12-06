@@ -1,0 +1,30 @@
+﻿@model WebProgramlamaProje.Models.Hizmet
+
+<h2>Yeni Hizmet</h2>
+
+<form asp-action="hizmetEkle" method="post">
+    <div asp-validation-summary="ModelOnly" class="text-danger"></div>
+
+    <div class="mb-3">
+        <label asp-for="hizmetAdi" class="form-label"></label>
+        <input asp-for="hizmetAdi" class="form-control" />
+        <span asp-validation-for="hizmetAdi" class="text-danger"></span>
+    </div>
+    <div class="mb-3">
+        <label asp-for="sureDakika" class="form-label"></label>
+        <input asp-for="sureDakika" class="form-control" />
+        <span asp-validation-for="sureDakika" class="text-danger"></span>
+    </div>
+    <div class="mb-3">
+        <label asp-for="ucreti" class="form-label"></label>
+        <input asp-for="ucreti" class="form-control" />
+        <span asp-validation-for="ucreti" class="text-danger"></span>
+    </div>
+
+    <button type="submit" class="btn btn-success">Kaydet</button>
+    <a class="btn btn-secondary" asp-action="Index">Vazgeç</a>
+</form>
+
+@section Scripts {
+    <partial name="_ValidationScriptsPartial" />
+}

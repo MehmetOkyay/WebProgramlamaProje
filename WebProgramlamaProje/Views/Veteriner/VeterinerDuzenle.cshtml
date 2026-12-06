@@ -1,0 +1,31 @@
+﻿@model WebProgramlamaProje.Models.Veteriner
+
+<h2>Veterineri Düzenle</h2>
+
+<form asp-action="veterinerDuzenle" asp-route-id="@Model.id" method="post">
+    <div asp-validation-summary="All" class="text-danger"></div>
+    <input type="hidden" asp-for="id" />
+
+    <div class="mb-3">
+        <label asp-for="ad" class="form-label"></label>
+        <input asp-for="ad" class="form-control" />
+        <span asp-validation-for="ad" class="text-danger"></span>
+    </div>
+    <div class="mb-3">
+        <label asp-for="soyad" class="form-label"></label>
+        <input asp-for="soyad" class="form-control" />
+        <span asp-validation-for="soyad" class="text-danger"></span>
+    </div>
+    <div class="mb-3">
+        <label asp-for="uzmanlikAlani" class="form-label"></label>
+        <input asp-for="uzmanlikAlani" class="form-control" />
+        <span asp-validation-for="uzmanlikAlani" class="text-danger"></span>
+    </div>
+
+    <button type="submit" class="btn btn-success">Güncelle</button>
+    <a class="btn btn-secondary" asp-action="Index">Vazgeç</a>
+</form>
+
+@section Scripts {
+    <partial name="_ValidationScriptsPartial" />
+}

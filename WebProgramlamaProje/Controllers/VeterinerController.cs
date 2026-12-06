@@ -44,6 +44,7 @@ namespace WebProgramlamaProje.Controllers
         }
 
         [HttpPost]
+        [ValidateAntiForgeryToken]
         public IActionResult veterinerDuzenle(int id, Veteriner veteriner)
         {
             if (id != veteriner.id)
