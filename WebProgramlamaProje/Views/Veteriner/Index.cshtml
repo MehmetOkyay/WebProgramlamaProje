@@ -34,6 +34,7 @@
                     }
 
                     <a class="btn btn-sm btn-warning" asp-action="veterinerDuzenle" asp-route-id="@v.id">Düzenle</a>
+                    <a class="btn btn-sm btn-info" asp-action="tumMusaitZamanlar" asp-route-id="@v.id">Müsait Saatler</a>
                     <form asp-action="veterinerSil" asp-route-id="@v.id" method="post" class="d-inline">
                         <button type="submit" class="btn btn-sm btn-danger">Sil</button>
                     </form>

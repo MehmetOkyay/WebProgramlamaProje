@@ -59,5 +59,44 @@ namespace WebProgramlamaProje.Controllers
             veterinerServis.veterinerSil(id);
             return RedirectToAction("Index");
         }
+
+        [HttpGet]
+        public IActionResult tumMusaitZamanlar(int id)
+        {
+            var veteriner = veterinerServis.veterinerGetir(id);
+            if (veteriner == null)
+                return NotFound();
+
+            ViewBag.Veteriner = veteriner;
+            return View(veterinerServis.tumMusaitZamanlariniGetir(id));
+        }
+
+        [HttpGet]
+        public IActionResult gunlukMusaitZamanlar(int id, DateOnly tarih)
+        {
+            var veteriner = veterinerServis.veterinerGetir(id);
+            if (veteriner == null)
+                return NotFound();
+
+            ViewBag.Veteriner = veteriner;
+            ViewBag.Tarih = tarih;
+            return View(veterinerServis.gunlukMusaitZamanListele(id, tarih));
+        }
+
+        [HttpPost]
+        [ValidateAntiForgeryToken]
+        public IActionResult musaitZamanEkle(int veterinerId, DateOnly tarih, TimeOnly baslangicSaati, TimeOnly bitisSaati)
+        {
+            try
+            {
+                veterinerServis.musaitZamanEkle(veterinerId, tarih, baslangicSaati, bitisSaati);
+                return RedirectToAction("gunlukMusaitZamanlar", new { id = veterinerId, tarih = tarih });
+            }
+            catch (Exception ex)
+            {
+                TempData["HATA"] = ex.Message;
+                return RedirectToAction("gunlukMusaitZamanlar", new { id = veterinerId, tarih = tarih });
+            }
+        }
     }
 }

@@ -1,0 +1,58 @@
+﻿@model List<WebProgramlamaProje.Models.MusaitZamanlar>
+@{
+    var vet = (WebProgramlamaProje.Models.Veteriner)ViewBag.Veteriner;
+    var tarih = (DateOnly)ViewBag.Tarih;
+}
+
+<h2>@vet.ad @vet.soyad - @tarih.ToString("dd.MM.yyyy")</h2>
+
+@if (TempData["Hata"] != null)
+{
+    <div class="alert alert-danger">@TempData["Hata"]</div>
+}
+
+<div class="card mb-4">
+    <div class="card-header">Bu güne müsait saat ekle</div>
+    <div class="card-body">
+        <form asp-action="musaitZamanEkle" method="post" class="row g-2">
+            <input type="hidden" name="veterinerId" value="@vet.id" />
+            <input type="hidden" name="tarih" value="@tarih.ToString("yyyy-MM-dd")" />
+            <div class="col-md-4">
+                <label class="form-label">Başlangıç</label>
+                <input name="baslangicSaati" type="time" class="form-control" required />
+            </div>
+            <div class="col-md-4">
+                <label class="form-label">Bitiş</label>
+                <input name="bitisSaati" type="time" class="form-control" required />
+            </div>
+            <div class="col-md-4 d-flex align-items-end">
+                <button type="submit" class="btn btn-success">Ekle</button>
+            </div>
+        </form>
+    </div>
+</div>
+
+<h5>Günün müsait aralıkları</h5>
+@if (!Model.Any())
+{
+    <p class="text-muted">Bu gün için müsait saat tanımlanmamış.</p>
+}
+else
+{
+    <table class="table table-striped">
+        <thead>
+            <tr><th>Başlangıç</th><th>Bitiş</th></tr>
+        </thead>
+        <tbody>
+            @foreach (var m in Model.OrderBy(x => x.baslangicSaati))
+            {
+                <tr>
+                    <td>@m.baslangicSaati.ToString("HH:mm")</td>
+                    <td>@m.bitisSaati.ToString("HH:mm")</td>
+                </tr>
+            }
+        </tbody>
+    </table>
+}
+
+<a class="btn btn-secondary" asp-action="tumMusaitZamanlar" asp-route-id="@vet.id">Tüm müsait saatler</a>

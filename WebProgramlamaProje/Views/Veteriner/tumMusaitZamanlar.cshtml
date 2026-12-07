@@ -1,0 +1,52 @@
+﻿@model List<WebProgramlamaProje.Models.MusaitZamanlar>
+@{
+    var vet = (WebProgramlamaProje.Models.Veteriner)ViewBag.Veteriner;
+}
+
+<h2>@vet.ad @vet.soyad - Müsait Saatler</h2>
+
+<div class="card mb-4">
+    <div class="card-body">
+        <form asp-action="gunlukMusaitZamanlar" method="get" class="row g-2">
+            <input type="hidden" name="id" value="@vet.id" />
+            <div class="col-md-4">
+                <label class="form-label">Gün seç / yeni saat ekle</label>
+                <input name="tarih" type="date" class="form-control" required />
+            </div>
+            <div class="col-md-3 d-flex align-items-end">
+                <button type="submit" class="btn btn-primary">Günü Aç</button>
+            </div>
+        </form>
+    </div>
+</div>
+
+<h5>Tanımlı tüm aralıklar</h5>
+@if (!Model.Any())
+{
+    <p class="text-muted">Henüz müsait saat tanımlanmamış.</p>
+}
+else
+{
+    <table class="table table-striped">
+        <thead>
+            <tr><th>Tarih</th><th>Başlangıç</th><th>Bitiş</th><th></th></tr>
+        </thead>
+        <tbody>
+            @foreach (var m in Model.OrderBy(x => x.tarih).ThenBy(x => x.baslangicSaati))
+            {
+                <tr>
+                    <td>@m.tarih.ToString("dd.MM.yyyy")</td>
+                    <td>@m.baslangicSaati.ToString("HH:mm")</td>
+                    <td>@m.bitisSaati.ToString("HH:mm")</td>
+                    <td>
+                        <a class="btn btn-sm btn-outline-secondary"
+                           asp-action="gunlukMusaitZamanlar" asp-route-id="@vet.id"
+                           asp-route-tarih="@m.tarih.ToString("yyyy-MM-dd")">Günü gör</a>
+                    </td>
+                </tr>
+            }
+        </tbody>
+    </table>
+}
+
+<a class="btn btn-secondary" asp-action="Index">Veterinerlere dön</a>
