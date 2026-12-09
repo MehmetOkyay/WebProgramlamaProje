@@ -2,7 +2,21 @@
 
 <h2>Veterinerler</h2>
 
+@if (TempData["basarili"] != null)
+{
+    <div class="alert alert-success">@TempData["basarili"]</div>
+}
+@if (TempData["hata"] != null)
+{
+    <div class="alert alert-danger">@TempData["hata"]</div>
+}
+
 <a class="btn btn-primary mb-3" asp-action="veterinerEkle">Yeni Veteriner</a>
+
+@if (!Model.Any())
+{
+    <p class="text-muted">Henüz veteriner eklenmemiş.</p>
+}
 
 <div class="accordion" id="veterinerListesi">
     @foreach (var v in Model)
@@ -35,7 +49,9 @@
 
                     <a class="btn btn-sm btn-warning" asp-action="veterinerDuzenle" asp-route-id="@v.id">Düzenle</a>
                     <a class="btn btn-sm btn-info" asp-action="tumMusaitZamanlar" asp-route-id="@v.id">Müsait Saatler</a>
-                    <form asp-action="veterinerSil" asp-route-id="@v.id" method="post" class="d-inline">
+                    <a class="btn btn-sm btn-secondary" asp-action="veterinerHizmetler" asp-route-id="@v.id">Hizmetler</a>
+                    <form asp-action="veterinerSil" asp-route-id="@v.id" method="post" class="d-inline"
+                          onsubmit="return confirm('Veteriner silinsin mi?');">
                         <button type="submit" class="btn btn-sm btn-danger">Sil</button>
                     </form>
                 </div>

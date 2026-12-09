@@ -1,4 +1,5 @@
-﻿using Microsoft.AspNetCore.Mvc;
+﻿using Microsoft.AspNetCore.Antiforgery;
+using Microsoft.AspNetCore.Mvc;
 using WebProgramlamaProje.Models;
 using WebProgramlamaProje.Service;
 
@@ -27,9 +28,6 @@ namespace WebProgramlamaProje.Controllers
         [ValidateAntiForgeryToken]
         public IActionResult evcilHayvanEkle(EvcilHayvan evcilHayvan)
         {
-            if (!ModelState.IsValid)
-                return View(evcilHayvan);
-
             evcilHayvanServis.evcilHayvanEkle(evcilHayvan);
             return RedirectToAction("Index");
         }
@@ -55,6 +53,23 @@ namespace WebProgramlamaProje.Controllers
         public IActionResult evcilHayvanSil(int id)
         {
             evcilHayvanServis.evcilHayvanSil(id);
+            return RedirectToAction("Index");
+        }
+
+        [HttpPost]
+        [ValidateAntiForgeryToken]
+        public IActionResult asiEkle(int hayvanId, AsiKaydi asi)
+        {
+            try
+            {
+                evcilHayvanServis.asiKaydiEkle(hayvanId, asi);
+                TempData["basarili"] = "Aşı Kaydı Eklendi.";
+            }
+            catch (Exception ex)
+            {
+                TempData["hata"] = "Aşı Kaydı Eklenemedi. Hata: " + ex.Message;
+            }
+            
             return RedirectToAction("Index");
         }
     }

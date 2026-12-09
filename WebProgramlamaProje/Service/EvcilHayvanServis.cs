@@ -59,7 +59,7 @@ namespace WebProgramlamaProje.Service
 
         public AsiKaydi asiKaydiEkle(int evcilHayvanId, AsiKaydi asiKaydi)
         {
-            var evcilHayvan = evcilHayvanListe.FirstOrDefault(e => e.id == evcilHayvanId);
+            var evcilHayvan = evcilHayvanGetir(evcilHayvanId);
             if (evcilHayvan != null)
             {
                 if (evcilHayvan.asiKayitlari.Count == 0)
@@ -67,6 +67,10 @@ namespace WebProgramlamaProje.Service
                 else
                     asiKaydi.id = evcilHayvan.asiKayitlari.Max(a => a.id) + 1;
                 evcilHayvan.asiKayitlari.Add(asiKaydi);
+            }
+            else
+            {
+                throw new Exception("Evcil Hayvan Bulunamadı.");
             }
             return asiKaydi;
         }

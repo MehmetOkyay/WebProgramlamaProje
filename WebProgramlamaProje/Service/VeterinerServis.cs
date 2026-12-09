@@ -61,6 +61,20 @@ namespace WebProgramlamaProje.Service
             throw new Exception("Veteriner bulunamadı");
         }
 
+        public void hizmetEkle(int veterinerId, List<Hizmet> hizmetler)
+        {
+            var veteriner = veterinerGetir(veterinerId);
+            if (veteriner != null)
+            {
+                veteriner.hizmet.Clear();
+                veteriner.hizmet.AddRange(hizmetler);
+            }
+            else
+            {
+                throw new Exception("Veteriner bulunamadı");
+            }
+        }  
+
         public MusaitZamanlar musaitZamanEkle(int veterinerId, DateOnly tarih, TimeOnly baslangicSaati, TimeOnly bitisSaati)
         {
             var veteriner = veterinerListe.FirstOrDefault(v => v.id == veterinerId);

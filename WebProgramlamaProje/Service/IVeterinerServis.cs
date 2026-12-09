@@ -10,6 +10,7 @@ namespace WebProgramlamaProje.Service
         public List<Veteriner> veterinerListele();
         public Veteriner veterinerGetir(int id);
         public List<Hizmet> hizmetListele(int veterinerId);
+        public void hizmetEkle(int veterinerId, List<Hizmet> hizmetler);
         public MusaitZamanlar musaitZamanEkle(int veterinerId, DateOnly tarih, TimeOnly baslangicSaati, TimeOnly bitisSaati);
         public List<MusaitZamanlar> gunlukMusaitZamanListele(int veterinerId, DateOnly tarih);
         public List<MusaitZamanlar> tumMusaitZamanlariniGetir(int veterinerId);

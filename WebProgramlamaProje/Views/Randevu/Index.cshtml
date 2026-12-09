@@ -1,0 +1,98 @@
+﻿@model List<WebProgramlamaProje.Models.Randevu>
+@using WebProgramlamaProje.Models
+@{
+    var hayvanlar = (List<EvcilHayvan>)ViewBag.evcilHayvanlar;
+    var hizmetler = (List<Hizmet>)ViewBag.hizmetler;
+    var veterinerler = (List<Veteriner>)ViewBag.veterinerler;
+
+    string rozet(RandevuDurumu d) => d switch
+    {
+        RandevuDurumu.Beklemede => "bg-warning text-dark",
+        RandevuDurumu.Onaylandi => "bg-success",
+        RandevuDurumu.Tamamlandi => "bg-primary",
+        _ => "bg-secondary"
+    };
+}
+
+<h2>Randevular</h2>
+
+@if (TempData["basarili"] != null)
+{
+    <div class="alert alert-success">@TempData["basarili"]</div>
+}
+@if (TempData["hata"] != null)
+{
+    <div class="alert alert-danger">@TempData["hata"]</div>
+}
+
+<a class="btn btn-primary mb-3" asp-action="randevuEkle">Randevu Al</a>
+
+@if (!Model.Any())
+{
+    <p class="text-muted">Henüz randevu yok.</p>
+}
+
+<div class="accordion" id="randevuListesi">
+    @foreach (var r in Model.OrderByDescending(x => x.randevuTarihi).ThenBy(x => x.baslangicZamani))
+    {
+        var hayvan = hayvanlar.FirstOrDefault(x => x.id == r.evcilHayvanId);
+        var hizmet = hizmetler.FirstOrDefault(x => x.id == r.hizmetId);
+        var vet = veterinerler.FirstOrDefault(x => x.id == r.veterinerId);
+
+        <div class="accordion-item">
+            <h2 class="accordion-header">
+                <button class="accordion-button collapsed" type="button"
+                        data-bs-toggle="collapse" data-bs-target="#randevu-@r.id">
+                    @r.randevuTarihi.ToString("dd.MM.yyyy") @r.baslangicZamani.ToString("HH:mm")
+                    &nbsp;-&nbsp; @hayvan?.ad &nbsp;-&nbsp; @hizmet?.hizmetAdi
+                    &nbsp;<span class="badge @rozet(r.randevuDurumu)">@r.randevuDurumu</span>
+                </button>
+            </h2>
+            <div id="randevu-@r.id" class="accordion-collapse collapse" data-bs-parent="#randevuListesi">
+                <div class="accordion-body">
+                    <p><strong>Hayvan:</strong> @hayvan?.ad (@hayvan?.tur)</p>
+                    <p><strong>Veteriner:</strong> @vet?.ad @vet?.soyad</p>
+                    <p><strong>Hizmet:</strong> @hizmet?.hizmetAdi (@hizmet?.sureDakika dk)</p>
+                    <p><strong>Saat:</strong> @r.baslangicZamani.ToString("HH:mm") - @r.bitisZamani.ToString("HH:mm")</p>
+                    <p><strong>Açıklama:</strong> @r.aciklama</p>
+                    <p><strong>Muayene notu:</strong> @(string.IsNullOrEmpty(r.randevuNotu) ? "-" : r.randevuNotu)</p>
+
+                    @* YENİ: Duruma göre onay akışı butonları *@
+                    @if (r.randevuDurumu == RandevuDurumu.Beklemede)
+                    {
+                        <form asp-action="onayla" asp-route-id="@r.id" method="post" class="d-inline">
+                            <button type="submit" class="btn btn-sm btn-success">Onayla</button>
+                        </form>
+                    }
+                    @if (r.randevuDurumu == RandevuDurumu.Onaylandi)
+                    {
+                        <form asp-action="tamamla" asp-route-id="@r.id" method="post" class="d-inline">
+                            <button type="submit" class="btn btn-sm btn-primary">Tamamla</button>
+                        </form>
+                    }
+                    @if (r.randevuDurumu == RandevuDurumu.Beklemede || r.randevuDurumu == RandevuDurumu.Onaylandi)
+                    {
+                        <form asp-action="iptal" asp-route-id="@r.id" method="post" class="d-inline"
+                              onsubmit="return confirm('Randevu iptal edilsin / reddedilsin mi?');">
+                            <button type="submit" class="btn btn-sm btn-warning">İptal / Reddet</button>
+                        </form>
+                    }
+
+                    @* YENİ: Muayene notu formu *@
+                    <form asp-action="notEkle" asp-route-id="@r.id" method="post" class="mt-3">
+                        <label class="form-label">Muayene notu</label>
+                        <textarea name="randevuNotu" class="form-control mb-2" rows="2">@r.randevuNotu</textarea>
+                        <button type="submit" class="btn btn-sm btn-outline-secondary">Notu Kaydet</button>
+                    </form>
+
+                    <hr />
+
+                    <form asp-action="randevuSil" asp-route-id="@r.id" method="post" class="d-inline"
+                          onsubmit="return confirm('Randevu silinsin mi?');">
+                        <button type="submit" class="btn btn-sm btn-danger">Sil</button>
+                    </form>
+                </div>
+            </div>
+        </div>
+    }
+</div>
