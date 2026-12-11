@@ -1,4 +1,5 @@
 ﻿using WebProgramlamaProje.Models;
+using WebProgramlamaProje.Data;
 
 namespace WebProgramlamaProje.Service
 {
@@ -6,13 +7,14 @@ namespace WebProgramlamaProje.Service
     {
         private IHizmetServis hizmetServis;
         private IVeterinerServis veterinerServis;
-        public RandevuServis(IHizmetServis hizmetServis, IVeterinerServis veterinerServis)
+        private AppDbContext context;
+        public RandevuServis(IHizmetServis hizmetServis, IVeterinerServis veterinerServis, AppDbContext context)
         {
             this.hizmetServis = hizmetServis;
             this.veterinerServis = veterinerServis;
+            this.context = context;
         }
 
-        List<Randevu> randevuListe = new List<Randevu>();
         public RandevuDurumu randevuEkle(Randevu randevu)
         {
             var hizmet = hizmetServis.hizmetGetir(randevu.hizmetId);
@@ -30,35 +32,31 @@ namespace WebProgramlamaProje.Service
             if (!musaitMi)
                 throw new Exception("Seçilen saatler veterinerin müsait zamanları arasında değil");
 
-            bool cakismaVarMi = randevuListe.Any(r => r.veterinerId == randevu.veterinerId && r.randevuTarihi == randevu.randevuTarihi &&
-                ((randevu.baslangicZamani >= r.baslangicZamani && randevu.baslangicZamani < r.bitisZamani) ||
-                (randevu.bitisZamani > r.baslangicZamani && randevu.bitisZamani <= r.bitisZamani) ||
-                (randevu.baslangicZamani < r.baslangicZamani && randevu.bitisZamani > r.bitisZamani)));
+            var gunlukRandevular = context.Randevular.Where(r => r.veterinerId == randevu.veterinerId && r.randevuTarihi == randevu.randevuTarihi && r.randevuDurumu != RandevuDurumu.IptalEdildi).ToList();
+
+            bool cakismaVarMi = gunlukRandevular.Any(r => !(randevu.bitisZamani <= r.baslangicZamani || randevu.baslangicZamani >= r.bitisZamani));
             if (cakismaVarMi)
                 throw new Exception("Seçilen saatler başka bir randevu ile çakışıyor");
 
-            if (randevuListe.Count == 0)
-                randevu.id = 1;
-            else
-                randevu.id = randevuListe.Max(r => r.id) + 1;
-
             randevu.randevuDurumu = RandevuDurumu.Beklemede;
-            randevuListe.Add(randevu);
+            context.Randevular.Add(randevu);
+            context.SaveChanges();
             return RandevuDurumu.Beklemede;
         }
 
         public void randevuSil(int id)
         {
-            var randevu = randevuListe.FirstOrDefault(r => r.id == id);
+            var randevu = context.Randevular.FirstOrDefault(r => r.id == id);
             if (randevu != null)
             {
-                randevuListe.Remove(randevu);
+                context.Randevular.Remove(randevu);
+                context.SaveChanges();
             }
         }
 
         public Randevu randevuGuncelle(Randevu randevu)
         {
-            var mevcutRandevu = randevuListe.FirstOrDefault(r => r.id == randevu.id);
+            var mevcutRandevu = context.Randevular.FirstOrDefault(r => r.id == randevu.id);
             if (mevcutRandevu != null)
             {
                 mevcutRandevu.aciklama = randevu.aciklama;
@@ -70,13 +68,15 @@ namespace WebProgramlamaProje.Service
                 mevcutRandevu.veterinerId = randevu.veterinerId;
                 mevcutRandevu.hizmetId = randevu.hizmetId;
                 mevcutRandevu.randevuNotu = randevu.randevuNotu;
+
+                context.SaveChanges();
             }
             return mevcutRandevu;
         }
 
         public RandevuDurumu onayla(int id)
         {
-            var randevu = randevuListe.FirstOrDefault(r => r.id == id);
+            var randevu = context.Randevular.FirstOrDefault(r => r.id == id);
 
             if (randevu == null)
                 throw new Exception("Randevu bulunamadı");
@@ -84,13 +84,14 @@ namespace WebProgramlamaProje.Service
             else if (randevu.randevuDurumu != RandevuDurumu.Beklemede)
                 throw new Exception("Beklemede olmayan randevu onaylanamaz");
 
-            randevu.randevuDurumu = RandevuDurumu.Onaylandi;   
+            randevu.randevuDurumu = RandevuDurumu.Onaylandi; 
+            context.SaveChanges();
             return randevu.randevuDurumu;
         }   
 
         public RandevuDurumu iptal(int id)
         {
-            var randevu = randevuListe.FirstOrDefault(r => r.id == id);
+            var randevu = context.Randevular.FirstOrDefault(r => r.id == id);
 
             if (randevu == null)
                 throw new Exception("Randevu bulunamadı");
@@ -98,12 +99,13 @@ namespace WebProgramlamaProje.Service
                 throw new Exception("Tamamlanan veya iptal edilen randevu iptal edilemez");
 
             randevu.randevuDurumu = RandevuDurumu.IptalEdildi;
+            context.SaveChanges();
             return randevu.randevuDurumu;
         }
 
         public RandevuDurumu tamamla(int id)
         {
-            var randevu = randevuListe.FirstOrDefault(r => r.id == id);
+            var randevu = context.Randevular.FirstOrDefault(r => r.id == id);
 
             if (randevu == null)
                 throw new Exception("Randevu bulunamadı");
@@ -111,25 +113,27 @@ namespace WebProgramlamaProje.Service
                 throw new Exception("Onaylanmayan randevu tamamlanamaz");
 
             randevu.randevuDurumu = RandevuDurumu.Tamamlandi;
+            context.SaveChanges();
             return RandevuDurumu.Tamamlandi;
         }
 
         public List<Randevu> randevuListele()
         {
-            return randevuListe;
+            return context.Randevular.ToList();
         }
 
         public Randevu randevuGetir(int id)
         {
-            return randevuListe.FirstOrDefault(r => r.id == id);
+            return context.Randevular.FirstOrDefault(r => r.id == id);
         }
 
         public void randevuNotuEkle(int id, string not)
         {
-            var randevu = randevuListe.FirstOrDefault(r => r.id == id);
+            var randevu = context.Randevular.FirstOrDefault(r => r.id == id);
             if (randevu != null)
             {
                 randevu.randevuNotu = not;
+                context.SaveChanges();
             }
         }
     }

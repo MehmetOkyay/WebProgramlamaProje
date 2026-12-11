@@ -1,13 +1,18 @@
 using WebProgramlamaProje.Service;
+using Microsoft.EntityFrameworkCore;
+using WebProgramlamaProje.Data;
 
 var builder = WebApplication.CreateBuilder(args);
 
+builder.Services.AddDbContext<AppDbContext>(options =>
+    options.UseSqlite(builder.Configuration.GetConnectionString("DefaultConnection")));
+
 // Add services to the container.
 builder.Services.AddControllersWithViews();
-builder.Services.AddSingleton<IHizmetServis, HizmetServis>();
-builder.Services.AddSingleton<IVeterinerServis, VeterinerServis>();
-builder.Services.AddSingleton<IRandevuServis, RandevuServis>();
-builder.Services.AddSingleton<IEvcilHayvanServis, EvcilHayvanServis>();
+builder.Services.AddScoped<IHizmetServis, HizmetServis>();
+builder.Services.AddScoped<IVeterinerServis, VeterinerServis>();
+builder.Services.AddScoped<IRandevuServis, RandevuServis>();
+builder.Services.AddScoped<IEvcilHayvanServis, EvcilHayvanServis>();
 
 var app = builder.Build();
 

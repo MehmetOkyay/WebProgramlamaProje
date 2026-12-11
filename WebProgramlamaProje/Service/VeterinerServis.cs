@@ -1,59 +1,62 @@
-﻿using WebProgramlamaProje.Models;
+﻿using WebProgramlamaProje.Data;
+using Microsoft.EntityFrameworkCore;
+using WebProgramlamaProje.Models;
 
 namespace WebProgramlamaProje.Service
 {
     public class VeterinerServis : IVeterinerServis
     {
-        List<Veteriner> veterinerListe = new List<Veteriner>();
+        private AppDbContext context;
+
+        public VeterinerServis(AppDbContext context)
+        {
+            this.context = context;
+        }
 
         public Veteriner veterinerEkle(Veteriner veteriner)
-        {
-            if (veterinerListe.Count == 0)
-                veteriner.id = 1;
-            else
-                veteriner.id = veterinerListe.Max(v => v.id) + 1;
-
-            veterinerListe.Add(veteriner);
+        {  
+            context.Veterinerler.Add(veteriner);
+            context.SaveChanges();
             return veteriner;
         }
 
         public Veteriner veterinerGuncelle(Veteriner veteriner)
         {
-            var mevcutVeteriner = veterinerListe.FirstOrDefault(v => v.id == veteriner.id);
+            var mevcutVeteriner = context.Veterinerler.FirstOrDefault(v => v.id == veteriner.id);
             if (mevcutVeteriner != null)
             {
                 mevcutVeteriner.ad = veteriner.ad;
                 mevcutVeteriner.soyad = veteriner.soyad;
                 mevcutVeteriner.uzmanlikAlani = veteriner.uzmanlikAlani;
-                mevcutVeteriner.hizmet = veteriner.hizmet;
-                mevcutVeteriner.müsaitSaatler = veteriner.müsaitSaatler;
-                mevcutVeteriner.Klinik = veteriner.Klinik;
+
+                context.SaveChanges();
             }
             return mevcutVeteriner;
         }   
 
         public void veterinerSil(int id)
         {
-            var veteriner = veterinerListe.FirstOrDefault(v => v.id == id);
+            var veteriner = context.Veterinerler.FirstOrDefault(v => v.id == id);
             if (veteriner != null)
             {
-                veterinerListe.Remove(veteriner);
+                context.Veterinerler.Remove(veteriner);
+                context.SaveChanges();
             }
         }
 
         public List<Veteriner> veterinerListele()
         {
-            return veterinerListe;
+            return context.Veterinerler.Include(v => v.hizmet).Include(v => v.müsaitSaatler).ToList();
         }
 
         public Veteriner veterinerGetir(int id)
         {
-            return veterinerListe.FirstOrDefault(v => v.id == id);
+            return context.Veterinerler.Include(v => v.hizmet).Include(v => v.müsaitSaatler).FirstOrDefault(v => v.id == id);
         }
 
         public List<Hizmet> hizmetListele(int veterinerId)
         {
-            var veteriner = veterinerListe.FirstOrDefault(v => v.id == veterinerId);
+            var veteriner = veterinerGetir(veterinerId);
             if (veteriner != null)
             {
                 return veteriner.hizmet;
@@ -68,6 +71,7 @@ namespace WebProgramlamaProje.Service
             {
                 veteriner.hizmet.Clear();
                 veteriner.hizmet.AddRange(hizmetler);
+                context.SaveChanges();
             }
             else
             {
@@ -77,35 +81,40 @@ namespace WebProgramlamaProje.Service
 
         public MusaitZamanlar musaitZamanEkle(int veterinerId, DateOnly tarih, TimeOnly baslangicSaati, TimeOnly bitisSaati)
         {
-            var veteriner = veterinerListe.FirstOrDefault(v => v.id == veterinerId);
+            var veteriner = veterinerGetir(veterinerId);
             if (veteriner != null)
             {
-                var musaitZaman = new MusaitZamanlar
+                if (baslangicSaati < bitisSaati)
                 {
-                    id = veteriner.müsaitSaatler.Count > 0 ? veteriner.müsaitSaatler.Max(m => m.id) + 1 : 1,
-                    tarih = tarih,
-                    baslangicSaati = baslangicSaati,
-                    bitisSaati = bitisSaati
-                };
-                veteriner.müsaitSaatler.Add(musaitZaman);
-                return musaitZaman;
+                    var musaitZaman = new MusaitZamanlar
+                    {
+                        veterinerId = veterinerId,
+                        tarih = tarih,
+                        baslangicSaati = baslangicSaati,
+                        bitisSaati = bitisSaati
+                    };
+                    context.MusaitZamanlar.Add(musaitZaman);
+                    context.SaveChanges();
+                    return musaitZaman;
+                }
+                throw new Exception("Başlangıç saati bitiş saatinden küçük olmalıdır");
             }
             throw new Exception("Veteriner bulunamadı");
         }
 
         public List<MusaitZamanlar> gunlukMusaitZamanListele(int veterinerId, DateOnly tarih)
         {
-            var veteriner = veterinerListe.FirstOrDefault(v => v.id == veterinerId);
+            var veteriner =  veterinerGetir(veterinerId);
             if (veteriner != null)
             {
-                return veteriner.müsaitSaatler.Where(m => m.tarih == tarih).ToList();
+                return context.MusaitZamanlar.Where(m => m.veterinerId == veterinerId && m.tarih == tarih).ToList();
             }
             throw new Exception("Veteriner bulunamadı");
         }
 
         public List<MusaitZamanlar> tumMusaitZamanlariniGetir(int veterinerId)
         {
-            var veteriner = veterinerListe.FirstOrDefault(v => v.id == veterinerId);
+            var veteriner = veterinerGetir(veterinerId);
             if (veteriner != null)
             {
                 return veteriner.müsaitSaatler;
@@ -115,10 +124,10 @@ namespace WebProgramlamaProje.Service
 
         public List<MusaitZamanlar> zamanAraligiMusaitZamanListele(int veterinerId, DateOnly baslangicTarihi, DateOnly bitisTarihi)
         {
-            var veteriner = veterinerListe.FirstOrDefault(v => v.id == veterinerId);
+            var veteriner = veterinerGetir(veterinerId);
             if (veteriner != null)
             {
-                return veteriner.müsaitSaatler.Where(m => m.tarih >= baslangicTarihi && m.tarih <= bitisTarihi).ToList();
+                return context.MusaitZamanlar.Where(m => m.veterinerId == veterinerId && m.tarih >= baslangicTarihi && m.tarih <= bitisTarihi).ToList();
             }
             throw new Exception("Veteriner bulunamadı");
         }

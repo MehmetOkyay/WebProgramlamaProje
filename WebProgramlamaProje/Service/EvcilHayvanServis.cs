@@ -1,23 +1,26 @@
 ﻿using WebProgramlamaProje.Models;
+using WebProgramlamaProje.Data;
+using Microsoft.EntityFrameworkCore;
 
 namespace WebProgramlamaProje.Service
 {
     public class EvcilHayvanServis : IEvcilHayvanServis
     {
-        private List<EvcilHayvan> evcilHayvanListe = new List<EvcilHayvan>();
+        private AppDbContext context;
+        public EvcilHayvanServis(AppDbContext context)
+        {
+            this.context = context;
+        }
         public EvcilHayvan evcilHayvanEkle (EvcilHayvan evcilHayvan)
         {
-            if (evcilHayvanListe.Count == 0)
-                evcilHayvan.id = 1;
-            else
-                evcilHayvan.id = evcilHayvanListe.Max(e => e.id) + 1;
-            evcilHayvanListe.Add(evcilHayvan);
+            context.EvcilHayvanlar.Add(evcilHayvan);
+            context.SaveChanges();
             return evcilHayvan;
         }
 
         public EvcilHayvan evcilHayvanGuncelle(EvcilHayvan evcilHayvan)
         {
-            var mevcutEvcilHayvan = evcilHayvanListe.FirstOrDefault(e => e.id == evcilHayvan.id);
+            var mevcutEvcilHayvan = context.EvcilHayvanlar.FirstOrDefault(e => e.id == evcilHayvan.id);
             if (mevcutEvcilHayvan != null)
             {
                 mevcutEvcilHayvan.ad = evcilHayvan.ad;
@@ -27,33 +30,35 @@ namespace WebProgramlamaProje.Service
                 mevcutEvcilHayvan.dogumTarhi = evcilHayvan.dogumTarhi;
                 mevcutEvcilHayvan.cinsiyet = evcilHayvan.cinsiyet;
                 mevcutEvcilHayvan.kilo = evcilHayvan.kilo;
-                mevcutEvcilHayvan.asiKayitlari = evcilHayvan.asiKayitlari;
+                
+                context.SaveChanges();
             }
             return mevcutEvcilHayvan;
         }
 
         public void evcilHayvanSil(int id)
         {
-            var evcilHayvan = evcilHayvanListe.FirstOrDefault(e => e.id == id);
+            var evcilHayvan = context.EvcilHayvanlar.FirstOrDefault(e => e.id == id);
             if (evcilHayvan != null)
             {
-                evcilHayvanListe.Remove(evcilHayvan);
+                context.EvcilHayvanlar.Remove(evcilHayvan);
+                context.SaveChanges();
             }
         }
 
         public List<EvcilHayvan> evcilHayvanListele()
         {
-            return evcilHayvanListe;
+            return context.EvcilHayvanlar.Include(e => e.asiKayitlari).ToList();
         }
 
         public EvcilHayvan evcilHayvanGetir(int id)
         {
-            return evcilHayvanListe.FirstOrDefault(e => e.id == id);
+            return context.EvcilHayvanlar.Include(e => e.asiKayitlari).FirstOrDefault(e => e.id == id);
         }
 
         public List<AsiKaydi> asiKaydiListele(int evcilHayvanId)
         {
-            var evcilHayvan = evcilHayvanListe.FirstOrDefault(e => e.id == evcilHayvanId);
+            var evcilHayvan = evcilHayvanGetir(evcilHayvanId);
             return evcilHayvan?.asiKayitlari ?? new List<AsiKaydi>();
         }
 
@@ -62,22 +67,19 @@ namespace WebProgramlamaProje.Service
             var evcilHayvan = evcilHayvanGetir(evcilHayvanId);
             if (evcilHayvan != null)
             {
-                if (evcilHayvan.asiKayitlari.Count == 0)
-                    asiKaydi.id = 1;
-                else
-                    asiKaydi.id = evcilHayvan.asiKayitlari.Max(a => a.id) + 1;
                 evcilHayvan.asiKayitlari.Add(asiKaydi);
+                context.SaveChanges();
             }
             else
-            {
                 throw new Exception("Evcil Hayvan Bulunamadı.");
-            }
+            
             return asiKaydi;
         }
 
         public AsiKaydi asiKaydiGuncelle(int evcilHayvanId, AsiKaydi asiKaydi)
         {
-            var evcilHayvan = evcilHayvanListe.FirstOrDefault(e => e.id == evcilHayvanId);
+            var evcilHayvan = evcilHayvanGetir(evcilHayvanId);
+
             if (evcilHayvan != null)
             {
                 var mevcutAsiKaydi = evcilHayvan.asiKayitlari.FirstOrDefault(a => a.id == asiKaydi.id);
@@ -87,7 +89,8 @@ namespace WebProgramlamaProje.Service
                     mevcutAsiKaydi.asiTarihi = asiKaydi.asiTarihi;
                     mevcutAsiKaydi.sonrakiAsiTarihi = asiKaydi.sonrakiAsiTarihi;
                     mevcutAsiKaydi.aciklama = asiKaydi.aciklama;
-                    mevcutAsiKaydi.klinik = asiKaydi.klinik;
+                    
+                    context.SaveChanges();
                 }
             }
             return asiKaydi;
@@ -95,13 +98,14 @@ namespace WebProgramlamaProje.Service
 
         public void asiKaydiSil(int evcilHayvanId, int asiKaydiId)
         {
-            var evcilHayvan = evcilHayvanListe.FirstOrDefault(e => e.id == evcilHayvanId);
+            var evcilHayvan = evcilHayvanGetir(evcilHayvanId);
+            var asiKaydi = context.AsiKayitlari.FirstOrDefault(a => a.id == asiKaydiId);
             if (evcilHayvan != null)
             {
-                var asiKaydi = evcilHayvan.asiKayitlari.FirstOrDefault(a => a.id == asiKaydiId);
                 if (asiKaydi != null)
                 {
                     evcilHayvan.asiKayitlari.Remove(asiKaydi);
+                    context.SaveChanges();
                 }
             }
         }
