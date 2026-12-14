@@ -1,0 +1,17 @@
+﻿@{
+    ViewData["Title"] = "Kayıt Ol";
+}
+<div class="col-md-5 mx-auto">
+    <h2>Kayıt Ol</h2>
+    @if (ViewBag.hata != null)
+    {
+        <div class="alert alert-danger">@ViewBag.hata</div>
+    }
+    <form asp-action="kayitOl" method="post">
+        <div class="mb-3"><label class="form-label">Ad</label><input name="ad" class="form-control" required /></div>
+        <div class="mb-3"><label class="form-label">Soyad</label><input name="soyad" class="form-control" required /></div>
+        <div class="mb-3"><label class="form-label">E-posta</label><input name="email" type="email" class="form-control" required /></div>
+        <div class="mb-3"><label class="form-label">Şifre</label><input name="sifre" type="password" class="form-control" required /></div>
+        <button class="btn btn-primary">Kayıt Ol</button>
+    </form>
+</div>

@@ -15,16 +15,14 @@
     <div class="card-header">Yeni Hayvan Ekle</div>
     <div class="card-body">
         <form asp-action="EvcilHayvanEkle" method="post" class="row g-2">
-            <input type="hidden" name="hayvanSahibiId" value="1" />
-
             <div class="col-md-2">
-                <input name="ad" class="form-control" placeholder="Adı" />
+                <input name="ad" class="form-control" placeholder="Adı" required maxlength="50" />                          
             </div>
             <div class="col-md-2">
-                <input name="tur" class="form-control" placeholder="Tür (kedi, köpek...)" />
+                <input name="tur" class="form-control" placeholder="Tür (kedi, köpek...)" required maxlength="50" />       
             </div>
             <div class="col-md-2">
-                <input name="irk" class="form-control" placeholder="Irk" />
+                <input name="irk" class="form-control" placeholder="Irk" required maxlength="50" />                        
             </div>
             <div class="col-md-1">
                 <select name="cinsiyet" class="form-select">
@@ -33,10 +31,12 @@
                 </select>
             </div>
             <div class="col-md-2">
-                <input name="dogumTarhi" type="date" class="form-control" />
+                <input name="dogumTarihi" type="date" class="form-control" required
+                       max="@DateTime.Today.ToString("yyyy-MM-dd")" />                                                    
             </div>
             <div class="col-md-2">
-                <input name="kilo" class="form-control" placeholder="Kilo (kg)" />
+                <input name="kilo" class="form-control" placeholder="Kilo (kg)" required
+                       pattern="[0-9]+([.,][0-9]+)?" title="Sayı giriniz (örn. 4,5)" />                                   
             </div>
             <div class="col-md-1">
                 <button type="submit" class="btn btn-success w-100">Ekle</button>
@@ -69,7 +69,7 @@
                         <div class="col-md-2"><strong>Tür:</strong> @h.tur</div>
                         <div class="col-md-2"><strong>Irk:</strong> @h.irk</div>
                         <div class="col-md-2"><strong>Cinsiyet:</strong> @h.cinsiyet</div>
-                        <div class="col-md-2"><strong>Doğum:</strong> @h.dogumTarhi.ToString("dd.MM.yyyy")</div>
+                        <div class="col-md-2"><strong>Doğum:</strong> @h.dogumTarihi.ToString("dd.MM.yyyy")</div>
                         <div class="col-md-2"><strong>Kilo:</strong> @h.kilo kg</div>
                     </div>
 
@@ -101,7 +101,7 @@
                     <form asp-action="asiEkle" method="post" class="row g-2 mb-3">
                         <input type="hidden" name="hayvanId" value="@h.id" />
                         <div class="col-md-3">
-                            <input name="asiAdi" class="form-control" placeholder="Aşı adı" required />
+                            <input name="asiAdi" class="form-control" placeholder="Aşı adı" required maxlength="100" />
                         </div>
                         <div class="col-md-2">
                             <label class="form-label mb-0 small">Aşı tarihi</label>
@@ -113,7 +113,7 @@
                         </div>
                         <div class="col-md-3">
                             <label class="form-label mb-0 small">Açıklama</label>
-                            <input name="aciklama" class="form-control" placeholder="İsteğe bağlı" />
+                            <input name="aciklama" class="form-control" placeholder="İsteğe bağlı" maxlength="300" />
                         </div>
                         <div class="col-md-2 d-flex align-items-end">
                             <button type="submit" class="btn btn-success w-100">Aşı Ekle</button>

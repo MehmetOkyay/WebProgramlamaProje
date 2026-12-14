@@ -1,14 +1,16 @@
-﻿using Microsoft.AspNetCore.Mvc;
+﻿using Microsoft.AspNetCore.Authorization;
+using Microsoft.AspNetCore.Mvc;
 using WebProgramlamaProje.Models;
 using WebProgramlamaProje.Service;
 
 namespace WebProgramlamaProje.Controllers
 {
+    [Authorize(Roles = "Admin")]
     public class HizmetController : Controller
     {
         private IHizmetServis hizmetServis;
         public HizmetController(IHizmetServis hizmetServis)
-        {
+        {   
             this.hizmetServis = hizmetServis;
         }
 
@@ -41,11 +43,16 @@ namespace WebProgramlamaProje.Controllers
                 return NotFound();
             return View(hizmet);
         }
+
         [HttpPost]
+        [ValidateAntiForgeryToken]
         public IActionResult hizmetDuzenle(int id, Hizmet hizmet)
         {
             if (id != hizmet.id)
                 return NotFound();
+
+            if (!ModelState.IsValid)
+                return View(hizmet);
 
             hizmetServis.hizmetGuncelle(hizmet);
             return RedirectToAction("Index");

@@ -1,6 +1,7 @@
 ﻿using WebProgramlamaProje.Models;
 using WebProgramlamaProje.Data;
 using Microsoft.EntityFrameworkCore;
+using System.Globalization;
 
 namespace WebProgramlamaProje.Service
 {
@@ -27,7 +28,7 @@ namespace WebProgramlamaProje.Service
                 mevcutEvcilHayvan.hayvanSahibiId = evcilHayvan.hayvanSahibiId;
                 mevcutEvcilHayvan.tur = evcilHayvan.tur;
                 mevcutEvcilHayvan.irk = evcilHayvan.irk;
-                mevcutEvcilHayvan.dogumTarhi = evcilHayvan.dogumTarhi;
+                mevcutEvcilHayvan.dogumTarihi = evcilHayvan.dogumTarihi;
                 mevcutEvcilHayvan.cinsiyet = evcilHayvan.cinsiyet;
                 mevcutEvcilHayvan.kilo = evcilHayvan.kilo;
                 
@@ -104,10 +105,27 @@ namespace WebProgramlamaProje.Service
             {
                 if (asiKaydi != null)
                 {
-                    evcilHayvan.asiKayitlari.Remove(asiKaydi);
+                    context.AsiKayitlari.Remove(asiKaydi);
                     context.SaveChanges();
                 }
             }
         }
-    }
+
+        public int? hayvanSahibiId(string kullaniciId)
+        {
+            var sahip = context.HayvanSahipleri.FirstOrDefault(h => h.kullaniciId == kullaniciId);
+
+            return sahip?.id;
+        }
+
+        public List<EvcilHayvan> kullanicininHayvanlariniListele(string kullaniciId)
+        {
+            return context.EvcilHayvanlar.Include(e => e.asiKayitlari).Where(e => context.HayvanSahipleri.Any(h => h.id == e.hayvanSahibiId && h.kullaniciId == kullaniciId)).ToList();
+        }
+
+        public EvcilHayvan? kullanicininHayvaniniGetir(int id, string kullaniciId)
+        {
+            return context.EvcilHayvanlar.Include(e => e.asiKayitlari).FirstOrDefault(e => e.id == id && context.HayvanSahipleri.Any(h => h.id == e.hayvanSahibiId && h.kullaniciId == kullaniciId));
+        }
+    }  
 }

@@ -1,34 +1,50 @@
-﻿using Microsoft.AspNetCore.Mvc;
+﻿using Microsoft.AspNetCore.Authorization;
+using Microsoft.AspNetCore.Identity;
+using Microsoft.AspNetCore.Mvc;
 using WebProgramlamaProje.Models;
 using WebProgramlamaProje.Service;
 
 namespace WebProgramlamaProje.Controllers
 {
+    [Authorize]
     public class RandevuController : Controller
     {
         private IRandevuServis randevuServis;
         private IEvcilHayvanServis evcilHayvanServis;
         private IHizmetServis hizmetServis;
-        private IVeterinerServis veterinerServis;   
+        private IVeterinerServis veterinerServis;
+        private UserManager<IdentityUser> kullaniciYoneticisi;
 
-        public RandevuController(IRandevuServis randevuServis, IEvcilHayvanServis evcilHayvanServis, IHizmetServis hizmetServis, IVeterinerServis veterinerServis)
+        public RandevuController(IRandevuServis randevuServis, IEvcilHayvanServis evcilHayvanServis, IHizmetServis hizmetServis, IVeterinerServis veterinerServis, UserManager<IdentityUser> kullaniciYoneticisi)
         {
             this.randevuServis = randevuServis;
             this.evcilHayvanServis = evcilHayvanServis;
             this.hizmetServis = hizmetServis;
             this.veterinerServis = veterinerServis;
+            this.kullaniciYoneticisi = kullaniciYoneticisi;
+        }
+
+        private bool yetkiliMi()
+        {
+            return User.IsInRole("Admin") || User.IsInRole("Veteriner");
+        }
+
+        private string kullaniciId()
+        {
+            return kullaniciYoneticisi.GetUserId(User)!;
         }
 
         private void listeDoldur()
         {
-            ViewBag.evcilHayvanlar = evcilHayvanServis.evcilHayvanListele();
+            ViewBag.evcilHayvanlar = yetkiliMi() ? evcilHayvanServis.evcilHayvanListele() : evcilHayvanServis.kullanicininHayvanlariniListele(kullaniciId());
             ViewBag.hizmetler = hizmetServis.hizmetListele();
             ViewBag.veterinerler = veterinerServis.veterinerListele();
         }
         public IActionResult Index()
         {
             listeDoldur();
-            return View(randevuServis.randevuListele());
+            var randevular = yetkiliMi() ? randevuServis.randevuListele() : randevuServis.kullaniciRandevulariListele(kullaniciId());
+            return View(randevular);
         }
 
         [HttpGet]
@@ -42,6 +58,15 @@ namespace WebProgramlamaProje.Controllers
         [ValidateAntiForgeryToken]
         public IActionResult randevuEkle(Randevu randevu)
         {
+            if (!yetkiliMi() && evcilHayvanServis.kullanicininHayvaniniGetir(randevu.evcilHayvanId, kullaniciId()) == null)
+                return Forbid();
+
+            if (!ModelState.IsValid)
+            {
+                TempData["hata"] = string.Join(" ", ModelState.Values.SelectMany(v => v.Errors).Select(e => e.ErrorMessage));
+                return RedirectToAction("randevuEkle");
+            }
+
             try
             {
                 randevuServis.randevuEkle(randevu);
@@ -56,6 +81,7 @@ namespace WebProgramlamaProje.Controllers
         }
 
         [HttpGet]
+        [Authorize(Roles = "Admin")]
         public IActionResult randevuDuzenle(int id)
         {
             var randevu = randevuServis.randevuGetir(id);
@@ -65,6 +91,7 @@ namespace WebProgramlamaProje.Controllers
         }
 
         [HttpPost]
+        [Authorize(Roles = "Admin")]
         public IActionResult randevuDuzenle(int id, Randevu randevu)
         {
             if (id != randevu.id)
@@ -74,6 +101,7 @@ namespace WebProgramlamaProje.Controllers
         }
 
         [HttpPost]
+        [Authorize(Roles = "Admin")]
         public IActionResult randevuSil(int id)
         {
             randevuServis.randevuSil(id);
@@ -82,6 +110,7 @@ namespace WebProgramlamaProje.Controllers
 
         [HttpPost]
         [ValidateAntiForgeryToken]
+        [Authorize(Roles = "Admin,Veteriner")]
         public IActionResult onayla(int id)
         {
             try
@@ -100,6 +129,8 @@ namespace WebProgramlamaProje.Controllers
         [ValidateAntiForgeryToken]
         public IActionResult iptal(int id)
         {
+            if (!yetkiliMi() && !randevuServis.randevuKullanicininMi(id, kullaniciId()))
+                return Forbid();
             try
             {
                 randevuServis.iptal(id);
@@ -114,6 +145,7 @@ namespace WebProgramlamaProje.Controllers
 
         [HttpPost]
         [ValidateAntiForgeryToken]
+        [Authorize(Roles = "Admin,Veteriner")]
         public IActionResult tamamla(int id)
         {
             try
@@ -130,6 +162,7 @@ namespace WebProgramlamaProje.Controllers
 
         [HttpPost]
         [ValidateAntiForgeryToken]
+        [Authorize(Roles = "Admin,Veteriner")]
         public IActionResult notEkle(int id, string randevuNotu)
         {
             try 

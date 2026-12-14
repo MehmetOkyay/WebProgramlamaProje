@@ -84,10 +84,10 @@ namespace WebProgramlamaProje.Service
             else if (randevu.randevuDurumu != RandevuDurumu.Beklemede)
                 throw new Exception("Beklemede olmayan randevu onaylanamaz");
 
-            randevu.randevuDurumu = RandevuDurumu.Onaylandi; 
+            randevu.randevuDurumu = RandevuDurumu.Onaylandi;
             context.SaveChanges();
             return randevu.randevuDurumu;
-        }   
+        }
 
         public RandevuDurumu iptal(int id)
         {
@@ -135,6 +135,28 @@ namespace WebProgramlamaProje.Service
                 randevu.randevuNotu = not;
                 context.SaveChanges();
             }
+        }
+
+        public List<Randevu> kullaniciRandevulariListele(string kullaniciId)
+        {
+            return context.Randevular.Where(r => context.EvcilHayvanlar.Any(e => e.id == r.evcilHayvanId && context.HayvanSahipleri.Any(h => h.id == e.hayvanSahibiId && h.kullaniciId == kullaniciId))).ToList();
+        }
+
+        public bool randevuKullanicininMi(int randevuId, string kullaniciId)
+        {
+            return kullaniciRandevulariListele(kullaniciId).Any(r => r.id == randevuId);
+        }
+
+        public List<HizmetRaporu> hizmetRaporu()
+        {
+            return context.Hizmetler.Select(h => new HizmetRaporu
+            {
+                hizmetId = h.id,
+                hizmetAdi = h.hizmetAdi,
+                randevuSayisi = context.Randevular.Count(r => r.hizmetId == h.id && r.randevuDurumu != RandevuDurumu.IptalEdildi),
+                tamamlananSayisi = context.Randevular.Count(r => r.hizmetId == h.id && r.randevuDurumu == RandevuDurumu.Tamamlandi),
+                toplamGelir = context.Randevular.Count(r => r.hizmetId == h.id && r.randevuDurumu == RandevuDurumu.Tamamlandi) * h.ucreti
+            }).ToList();
         }
     }
 }

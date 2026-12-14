@@ -1,0 +1,48 @@
+﻿@model List<WebProgramlamaProje.Models.HizmetRaporu>
+@{
+    ViewData["Title"] = "Hizmet Raporu";
+}
+
+<h2>Hizmet Raporu</h2>
+<p class="text-muted">
+    Randevu sayısına iptal edilenler dahil değildir. Gelir sadece tamamlanan randevulardan hesaplanır.
+</p>
+
+@if (!Model.Any())
+{
+    <p class="text-muted">Henüz hizmet yok.</p>
+}
+else
+{
+    <table class="table table-striped align-middle">
+        <thead>
+            <tr>
+                <th>Hizmet</th>
+                <th class="text-end">Randevu Sayısı</th>
+                <th class="text-end">Tamamlanan</th>
+                <th class="text-end">Gelir (TL)</th>
+            </tr>
+        </thead>
+        <tbody>
+            @foreach (var r in Model.OrderByDescending(x => x.toplamGelir))
+            {
+                <tr>
+                    <td>@r.hizmetAdi</td>
+                    <td class="text-end">@r.randevuSayisi</td>
+                    <td class="text-end">@r.tamamlananSayisi</td>
+                    <td class="text-end">@r.toplamGelir.ToString("N0")</td>
+                </tr>
+            }
+        </tbody>
+        <tfoot>
+            <tr class="fw-bold">
+                <td>Toplam</td>
+                <td class="text-end">@Model.Sum(x => x.randevuSayisi)</td>
+                <td class="text-end">@Model.Sum(x => x.tamamlananSayisi)</td>
+                <td class="text-end">@Model.Sum(x => x.toplamGelir).ToString("N0")</td>
+            </tr>
+        </tfoot>
+    </table>
+}
+
+<a class="btn btn-secondary" asp-action="Index">Panele Dön</a>

@@ -13,5 +13,8 @@ namespace WebProgramlamaProje.Service
         public List<Randevu> randevuListele();
         public Randevu randevuGetir(int id);
         public void randevuNotuEkle(int id, string not);
+        public List<Randevu> kullaniciRandevulariListele(string kullaniciId);
+        public bool randevuKullanicininMi(int randevuId, string kullaniciId);
+        public List<HizmetRaporu> hizmetRaporu();
     }
 }

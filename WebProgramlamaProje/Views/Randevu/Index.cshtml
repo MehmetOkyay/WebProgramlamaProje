@@ -4,6 +4,7 @@
     var hayvanlar = (List<EvcilHayvan>)ViewBag.evcilHayvanlar;
     var hizmetler = (List<Hizmet>)ViewBag.hizmetler;
     var veterinerler = (List<Veteriner>)ViewBag.veterinerler;
+    bool personel = User.IsInRole("Admin") || User.IsInRole("Veteriner");
 
     string rozet(RandevuDurumu d) => d switch
     {
@@ -57,19 +58,21 @@
                     <p><strong>Açıklama:</strong> @r.aciklama</p>
                     <p><strong>Muayene notu:</strong> @(string.IsNullOrEmpty(r.randevuNotu) ? "-" : r.randevuNotu)</p>
 
-                    @* YENİ: Duruma göre onay akışı butonları *@
-                    @if (r.randevuDurumu == RandevuDurumu.Beklemede)
+           
+                    @if (personel && r.randevuDurumu == RandevuDurumu.Beklemede)
                     {
                         <form asp-action="onayla" asp-route-id="@r.id" method="post" class="d-inline">
                             <button type="submit" class="btn btn-sm btn-success">Onayla</button>
                         </form>
                     }
-                    @if (r.randevuDurumu == RandevuDurumu.Onaylandi)
+
+                    @if (personel && r.randevuDurumu == RandevuDurumu.Onaylandi)
                     {
                         <form asp-action="tamamla" asp-route-id="@r.id" method="post" class="d-inline">
                             <button type="submit" class="btn btn-sm btn-primary">Tamamla</button>
                         </form>
                     }
+
                     @if (r.randevuDurumu == RandevuDurumu.Beklemede || r.randevuDurumu == RandevuDurumu.Onaylandi)
                     {
                         <form asp-action="iptal" asp-route-id="@r.id" method="post" class="d-inline"
@@ -78,19 +81,23 @@
                         </form>
                     }
 
-                    @* YENİ: Muayene notu formu *@
-                    <form asp-action="notEkle" asp-route-id="@r.id" method="post" class="mt-3">
-                        <label class="form-label">Muayene notu</label>
-                        <textarea name="randevuNotu" class="form-control mb-2" rows="2">@r.randevuNotu</textarea>
-                        <button type="submit" class="btn btn-sm btn-outline-secondary">Notu Kaydet</button>
-                    </form>
+                    @if (personel)
+                    {
+                        <form asp-action="notEkle" asp-route-id="@r.id" method="post" class="mt-3">
+                            <label class="form-label">Muayene notu</label>
+                            <textarea name="randevuNotu" class="form-control mb-2" rows="2">@r.randevuNotu</textarea>
+                            <button type="submit" class="btn btn-sm btn-outline-secondary">Notu Kaydet</button>
+                        </form>
+                    }
 
-                    <hr />
-
-                    <form asp-action="randevuSil" asp-route-id="@r.id" method="post" class="d-inline"
-                          onsubmit="return confirm('Randevu silinsin mi?');">
-                        <button type="submit" class="btn btn-sm btn-danger">Sil</button>
-                    </form>
+                    @if (User.IsInRole("Admin"))
+                    {
+                        <hr />
+                        <form asp-action="randevuSil" asp-route-id="@r.id" method="post" class="d-inline"
+                              onsubmit="return confirm('Randevu silinsin mi?');">
+                            <button type="submit" class="btn btn-sm btn-danger">Sil</button>
+                        </form>
+                    }
                 </div>
             </div>
         </div>

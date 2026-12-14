@@ -1,21 +1,27 @@
 ﻿using Microsoft.AspNetCore.Antiforgery;
+using Microsoft.AspNetCore.Authorization;
+using Microsoft.AspNetCore.Identity;
 using Microsoft.AspNetCore.Mvc;
 using WebProgramlamaProje.Models;
 using WebProgramlamaProje.Service;
 
 namespace WebProgramlamaProje.Controllers
 {
+    [Authorize(Roles = "Üye")]
     public class EvcilHayvanController : Controller
     {
         private IEvcilHayvanServis evcilHayvanServis;
-        public EvcilHayvanController(IEvcilHayvanServis evcilHayvanServis)
+        private UserManager<IdentityUser> kullaniciYoneticisi;
+        public EvcilHayvanController(IEvcilHayvanServis evcilHayvanServis, UserManager<IdentityUser> kullaniciYoneticisi)
         {
             this.evcilHayvanServis = evcilHayvanServis;
+            this.kullaniciYoneticisi = kullaniciYoneticisi;
         }
 
         public IActionResult Index()
         {
-            return View(evcilHayvanServis.evcilHayvanListele());
+            var kullaniciId = kullaniciYoneticisi.GetUserId(User);
+            return View(evcilHayvanServis.kullanicininHayvanlariniListele(kullaniciId));
         }
 
         [HttpGet]
@@ -28,6 +34,21 @@ namespace WebProgramlamaProje.Controllers
         [ValidateAntiForgeryToken]
         public IActionResult evcilHayvanEkle(EvcilHayvan evcilHayvan)
         {
+            if (evcilHayvan.dogumTarihi > DateTime.Today)
+                ModelState.AddModelError("dogumTarihi", "Doğum tarihi gelecekte olamaz");
+            
+            if (!ModelState.IsValid)
+            {
+                TempData["hata"] = string.Join(" ", ModelState.Values.SelectMany(v => v.Errors).Select(e => e.ErrorMessage));
+                return RedirectToAction("Index");
+            }
+
+            var kullaniciId = kullaniciYoneticisi.GetUserId(User)!;
+            var sahipId = evcilHayvanServis.hayvanSahibiId(kullaniciId);
+            if (sahipId == null)
+                return Forbid();
+
+            evcilHayvan.hayvanSahibiId = sahipId.Value; 
             evcilHayvanServis.evcilHayvanEkle(evcilHayvan);
             return RedirectToAction("Index");
         }
@@ -35,23 +56,44 @@ namespace WebProgramlamaProje.Controllers
         [HttpGet]
         public IActionResult evcilHayvanDuzenle(int id)
         {
-            var evcilHayvan = evcilHayvanServis.evcilHayvanGetir(id);
+            var kullaniciId = kullaniciYoneticisi.GetUserId(User)!;                             
+            var evcilHayvan = evcilHayvanServis.kullanicininHayvaniniGetir(id, kullaniciId);    
+
             if (evcilHayvan == null)
-                return NotFound();
+                return Forbid();
+
             return View(evcilHayvan);
         }
+
         [HttpPost]
+        [ValidateAntiForgeryToken]
         public IActionResult evcilHayvanDuzenle(int id, EvcilHayvan evcilHayvan)
         {
-            if (id != evcilHayvan.id)
-                return NotFound();
+            var kullaniciId = kullaniciYoneticisi.GetUserId(User)!;
+            var mevcut = evcilHayvanServis.kullanicininHayvaniniGetir(id, kullaniciId);
+            if (mevcut == null)
+                return Forbid();
+
+            if (evcilHayvan.dogumTarihi > DateTime.Today)
+                ModelState.AddModelError("dogumTarihi", "Doğum tarihi gelecekte olamaz.");
+
+            if (!ModelState.IsValid)
+                return View(evcilHayvan);
+
+            evcilHayvan.id = id;
+            evcilHayvan.hayvanSahibiId = mevcut.hayvanSahibiId;  
             evcilHayvanServis.evcilHayvanGuncelle(evcilHayvan);
             return RedirectToAction("Index");
         }
 
         [HttpPost]
+        [ValidateAntiForgeryToken]
         public IActionResult evcilHayvanSil(int id)
         {
+            var kullaniciId = kullaniciYoneticisi.GetUserId(User)!;                              
+            if (evcilHayvanServis.kullanicininHayvaniniGetir(id, kullaniciId) == null)           
+                return Forbid();
+
             evcilHayvanServis.evcilHayvanSil(id);
             return RedirectToAction("Index");
         }
@@ -60,6 +102,20 @@ namespace WebProgramlamaProje.Controllers
         [ValidateAntiForgeryToken]
         public IActionResult asiEkle(int hayvanId, AsiKaydi asi)
         {
+            var kullaniciId = kullaniciYoneticisi.GetUserId(User);
+
+            if (evcilHayvanServis.kullanicininHayvaniniGetir(hayvanId, kullaniciId) == null)
+                return Forbid();
+
+            if (asi.sonrakiAsiTarihi != default && asi.sonrakiAsiTarihi < asi.asiTarihi)
+                ModelState.AddModelError("sonrakiAsiTarihi", "Sonraki aşı tarihi mevcut aşı tarihinden önce olamaz.");
+
+            if (!ModelState.IsValid)
+            {
+                TempData["hata"] = string.Join(" ", ModelState.Values.SelectMany(v => v.Errors).Select(e => e.ErrorMessage));
+                return RedirectToAction("Index");
+            }
+
             try
             {
                 evcilHayvanServis.asiKaydiEkle(hayvanId, asi);

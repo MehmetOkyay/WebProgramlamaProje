@@ -1,0 +1,57 @@
+﻿@using Microsoft.AspNetCore.Identity
+@model List<IdentityUser>
+@{
+    ViewData["Title"] = "Kullanıcılar";
+    var roller = (Dictionary<string, string>)ViewBag.roller;
+    var kendiId = (string?)ViewBag.kendiId;
+}
+
+<h2>Kullanıcılar</h2>
+
+@if (TempData["basarili"] != null)
+{
+    <div class="alert alert-success">@TempData["basarili"]</div>
+}
+@if (TempData["hata"] != null)
+{
+    <div class="alert alert-danger">@TempData["hata"]</div>
+}
+
+<table class="table align-middle">
+    <thead>
+        <tr>
+            <th>E-posta</th>
+            <th>Mevcut Rol</th>
+            <th style="width: 280px;">Rol Değiştir</th>
+        </tr>
+    </thead>
+    <tbody>
+        @foreach (var k in Model)
+        {
+            <tr>
+                <td>@k.Email</td>
+                <td><span class="badge bg-secondary">@roller[k.Id]</span></td>
+                <td>
+                    @if (k.Id == kendiId)
+                    {
+                        <span class="text-muted">Kendi hesabınız</span>
+                    }
+                    else
+                    {
+                        <form asp-action="rolDegistir" method="post" class="d-flex gap-2">
+                            <input type="hidden" name="kullaniciId" value="@k.Id" />
+                            <select name="rol" class="form-select form-select-sm">
+                                <option value="Üye">Üye</option>
+                                <option value="Veteriner">Veteriner</option>
+                                <option value="Admin">Admin</option>
+                            </select>
+                            <button type="submit" class="btn btn-sm btn-primary">Kaydet</button>
+                        </form>
+                    }
+                </td>
+            </tr>
+        }
+    </tbody>
+</table>
+
+<a class="btn btn-secondary" asp-action="Index">Panele Dön</a>

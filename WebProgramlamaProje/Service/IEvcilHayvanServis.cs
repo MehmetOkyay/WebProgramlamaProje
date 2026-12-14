@@ -13,5 +13,8 @@ namespace WebProgramlamaProje.Service
         public AsiKaydi asiKaydiEkle(int evcilHayvanId, AsiKaydi asiKaydi);
         public AsiKaydi asiKaydiGuncelle(int evcilHayvanId, AsiKaydi asiKaydi);
         public void asiKaydiSil(int evcilHayvanId, int asiKaydiId);
+        public int? hayvanSahibiId(string kullaniciId);
+        public List<EvcilHayvan> kullanicininHayvanlariniListele(string kullaniciId);
+        public EvcilHayvan? kullanicininHayvaniniGetir(int id, string kullaniciId);
     }
 }

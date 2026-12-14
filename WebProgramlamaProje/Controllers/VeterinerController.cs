@@ -1,9 +1,11 @@
-﻿using Microsoft.AspNetCore.Mvc;
+﻿using Microsoft.AspNetCore.Authorization;
+using Microsoft.AspNetCore.Mvc;
 using WebProgramlamaProje.Models;
 using WebProgramlamaProje.Service;
 
 namespace WebProgramlamaProje.Controllers
 {
+    [Authorize(Roles = "Admin")]
     public class VeterinerController : Controller
     {
         private IVeterinerServis veterinerServis;
@@ -51,6 +53,10 @@ namespace WebProgramlamaProje.Controllers
         {
             if (id != veteriner.id)
                 return NotFound();
+
+            if (!ModelState.IsValid)
+                return View(veteriner);
+
             veterinerServis.veterinerGuncelle(veteriner);
             return RedirectToAction("Index");
         }
