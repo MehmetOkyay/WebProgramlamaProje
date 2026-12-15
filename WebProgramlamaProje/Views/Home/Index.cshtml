@@ -1,8 +1,110 @@
 ﻿@{
-    ViewData["Title"] = "Home Page";
+    ViewData["Title"] = "Ana Sayfa";
+
+    var hizmetler = (List<WebProgramlamaProje.Models.Hizmet>)ViewBag.hizmetler;
+    var veterinerler = (List<WebProgramlamaProje.Models.Veteriner>)ViewBag.veterinerler;
+    bool girisYapti = User.Identity != null && User.Identity.IsAuthenticated;
 }
 
-<div class="text-center">
-    <h1 class="display-4">Welcome</h1>
-    <p>Learn about <a href="https://learn.microsoft.com/aspnet/core">building Web apps with ASP.NET Core</a>.</p>
+<div class="bg-light p-5 rounded text-center mb-4">
+    <h1 class="display-5">Veteriner Kliniği</h1>
+    <p class="lead">Online randevu alın, evcil dostlarınızın muayene ve aşı geçmişini tek yerden takip edin.</p>
+
+    @if (!girisYapti)
+    {
+        <a class="btn btn-primary btn-lg me-2" asp-controller="Hesap" asp-action="kayitOl">Kayıt Ol</a>
+        <a class="btn btn-outline-primary btn-lg" asp-controller="Hesap" asp-action="girisYap">Giriş Yap</a>
+    }
+    else if (User.IsInRole("Üye"))
+    {
+        <a class="btn btn-primary btn-lg me-2" asp-controller="Randevu" asp-action="randevuEkle">Randevu Al</a>
+        <a class="btn btn-outline-primary btn-lg me-2" asp-controller="Randevu" asp-action="Index">Randevularım</a>
+        <a class="btn btn-outline-primary btn-lg" asp-controller="EvcilHayvan" asp-action="Index">Hayvanlarım</a>
+    }
+    else if (User.IsInRole("Admin"))
+    {
+        <a class="btn btn-primary btn-lg me-2" asp-controller="Admin" asp-action="Index">Yönetim Paneli</a>
+        <a class="btn btn-outline-primary btn-lg" asp-controller="Randevu" asp-action="Index">Randevular</a>
+    }
+    else
+    {
+        <a class="btn btn-primary btn-lg" asp-controller="Randevu" asp-action="Index">Randevular</a>
+    }
 </div>
+
+<div class="row text-center mb-4">
+    <div class="col-md-4 mb-3">
+        <div class="card h-100">
+            <div class="card-body">
+                <h5 class="card-title">Kolay Randevu</h5>
+                <p class="card-text">Veterinerin müsait saatlerine göre randevu oluşturun, çakışma olmadan.</p>
+            </div>
+        </div>
+    </div>
+    <div class="col-md-4 mb-3">
+        <div class="card h-100">
+            <div class="card-body">
+                <h5 class="card-title">Hasta Takibi</h5>
+                <p class="card-text">Evcil hayvanlarınızın bilgilerini ve geçmiş randevularını görüntüleyin.</p>
+            </div>
+        </div>
+    </div>
+    <div class="col-md-4 mb-3">
+        <div class="card h-100">
+            <div class="card-body">
+                <h5 class="card-title">Aşı Kayıtları</h5>
+                <p class="card-text">Aşı tarihlerini ve bir sonraki aşı zamanını kaydedin.</p>
+            </div>
+        </div>
+    </div>
+</div>
+
+<h3 class="mb-3">Hizmetlerimiz</h3>
+@if (hizmetler.Count == 0)
+{
+    <p class="text-muted">Henüz hizmet eklenmemiş.</p>
+}
+else
+{
+    <table class="table table-striped mb-4">
+        <thead>
+            <tr>
+                <th>Hizmet</th>
+                <th>Süre</th>
+                <th>Ücret</th>
+            </tr>
+        </thead>
+        <tbody>
+            @foreach (var h in hizmetler)
+            {
+                <tr>
+                    <td>@h.hizmetAdi</td>
+                    <td>@h.sureDakika dk</td>
+                    <td>@h.ucreti TL</td>
+                </tr>
+            }
+        </tbody>
+    </table>
+}
+
+<h3 class="mb-3">Veterinerlerimiz</h3>
+@if (veterinerler.Count == 0)
+{
+    <p class="text-muted">Henüz veteriner eklenmemiş.</p>
+}
+else
+{
+    <div class="row">
+        @foreach (var v in veterinerler)
+        {
+            <div class="col-md-4 mb-3">
+                <div class="card h-100">
+                    <div class="card-body">
+                        <h5 class="card-title">@v.ad @v.soyad</h5>
+                        <p class="card-text text-muted">@v.uzmanlikAlani</p>
+                    </div>
+                </div>
+            </div>
+        }
+    </div>
+}

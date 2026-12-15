@@ -2,6 +2,9 @@ using WebProgramlamaProje.Service;
 using Microsoft.EntityFrameworkCore;
 using WebProgramlamaProje.Data;
 using Microsoft.AspNetCore.Identity;
+using Microsoft.AspNetCore.Authentication;
+using Microsoft.AspNetCore.Authorization;
+using WebProgramlamaProje.Mcp;
 
 var builder = WebApplication.CreateBuilder(args);
 
@@ -14,10 +17,35 @@ builder.Services.ConfigureApplicationCookie(options =>
 {
     options.LoginPath = "/Hesap/girisYap";
     options.AccessDeniedPath = "/Hesap/erisimEngellendi";
+
+    options.Events.OnRedirectToLogin = context =>
+    {
+        if (context.Request.Path.StartsWithSegments("/api"))
+        {
+            context.Response.StatusCode = 401;
+            return Task.CompletedTask;
+        }
+        context.Response.Redirect(context.RedirectUri);
+        return Task.CompletedTask;
+    };
+
+    options.Events.OnRedirectToAccessDenied = context =>
+    {
+        if (context.Request.Path.StartsWithSegments("/api"))
+        {
+            context.Response.StatusCode = 403;
+            return Task.CompletedTask;
+        }
+        context.Response.Redirect(context.RedirectUri);
+        return Task.CompletedTask;
+    };
 });
 
 // Add services to the container.
 builder.Services.AddControllersWithViews();
+builder.Services.AddAuthentication().AddScheme<AuthenticationSchemeOptions, KimlikDogrulama>("Basic", null);
+builder.Services.AddHttpContextAccessor();
+builder.Services.AddMcpServer().WithHttpTransport(options => options.Stateless = true).WithToolsFromAssembly();
 builder.Services.AddScoped<IHizmetServis, HizmetServis>();
 builder.Services.AddScoped<IVeterinerServis, VeterinerServis>();
 builder.Services.AddScoped<IRandevuServis, RandevuServis>();
@@ -68,5 +96,6 @@ app.MapControllerRoute(
     pattern: "{controller=Home}/{action=Index}/{id?}")
     .WithStaticAssets();
 
+app.MapMcp("/mcp").RequireAuthorization(new AuthorizeAttribute { AuthenticationSchemes = "Basic" });
 
 app.Run();
