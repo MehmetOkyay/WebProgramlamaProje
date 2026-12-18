@@ -15,5 +15,6 @@ namespace WebProgramlamaProje.Service
         public List<MusaitZamanlar> gunlukMusaitZamanListele(int veterinerId, DateOnly tarih);
         public List<MusaitZamanlar> tumMusaitZamanlariniGetir(int veterinerId);
         public List<MusaitZamanlar> zamanAraligiMusaitZamanListele (int veterinerId, DateOnly baslangicTarihi, DateOnly bitisTarihi);
+        public int? kullanicininVeterinerId(string kullaniciId);
     }
 }

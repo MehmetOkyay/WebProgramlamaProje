@@ -43,7 +43,16 @@ namespace WebProgramlamaProje.Controllers
         public IActionResult Index()
         {
             listeDoldur();
-            var randevular = yetkiliMi() ? randevuServis.randevuListele() : randevuServis.kullaniciRandevulariListele(kullaniciId());
+            List<Randevu> randevular;  
+            if (User.IsInRole("Admin"))
+                randevular = randevuServis.randevuListele();
+            else if (User.IsInRole("Veteriner"))
+            {
+                var vid = benimVeterinerId();
+                randevular = randevuServis.randevuListele().Where(r => vid != null && r.veterinerId == vid).ToList();   
+            }
+            else
+                randevular = randevuServis.kullaniciRandevulariListele(kullaniciId());
             return View(randevular);
         }
 
@@ -113,6 +122,9 @@ namespace WebProgramlamaProje.Controllers
         [Authorize(Roles = "Admin,Veteriner")]
         public IActionResult onayla(int id)
         {
+            if (!randevuYonetebilirMi(id))  
+                return Forbid();
+
             try
             {
                 randevuServis.onayla(id);
@@ -129,7 +141,7 @@ namespace WebProgramlamaProje.Controllers
         [ValidateAntiForgeryToken]
         public IActionResult iptal(int id)
         {
-            if (!yetkiliMi() && !randevuServis.randevuKullanicininMi(id, kullaniciId()))
+            if (!randevuYonetebilirMi(id) && !randevuServis.randevuKullanicininMi(id, kullaniciId())) 
                 return Forbid();
             try
             {
@@ -148,6 +160,9 @@ namespace WebProgramlamaProje.Controllers
         [Authorize(Roles = "Admin,Veteriner")]
         public IActionResult tamamla(int id)
         {
+            if (!randevuYonetebilirMi(id))
+                return Forbid();
+
             try
             {
                 randevuServis.tamamla(id);
@@ -165,6 +180,9 @@ namespace WebProgramlamaProje.Controllers
         [Authorize(Roles = "Admin,Veteriner")]
         public IActionResult notEkle(int id, string randevuNotu)
         {
+            if (!randevuYonetebilirMi(id))
+                return Forbid();
+
             try 
             {
                 var randevu = randevuServis.randevuGetir(id);
@@ -178,6 +196,25 @@ namespace WebProgramlamaProje.Controllers
                 TempData["hata"] = "Randevu Notu Eklenemedi. Hata: " + ex.Message;
             }   
             return RedirectToAction("Index");
+        }
+
+        private int? benimVeterinerId()
+        {
+            return veterinerServis.kullanicininVeterinerId(kullaniciId());
+        }
+
+        private bool randevuYonetebilirMi(int randevuId)
+        {
+            if (User.IsInRole("Admin"))
+                return true;
+
+            if (User.IsInRole("Veteriner"))
+            {
+                var randevu = randevuServis.randevuGetir(randevuId);
+                var vid = benimVeterinerId();
+                return randevu != null && vid != null && randevu.veterinerId == vid;
+            }
+            return false;
         }
     }
 }

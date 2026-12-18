@@ -5,6 +5,7 @@ namespace WebProgramlamaProje.Models
     public class Veteriner
     {
         public int id { get; set; }
+        public string? kullaniciId { get; set; }
 
         [Required(ErrorMessage = "Ad zorunludur.")]
         [StringLength(50, ErrorMessage = "Ad en fazla 50 karakter olabilir.")]

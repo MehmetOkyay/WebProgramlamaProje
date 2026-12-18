@@ -59,7 +59,16 @@ namespace WebProgramlamaProje.Controllers
         [HttpGet]
         public ActionResult<List<RandevuDto>> listele(string? durum, DateOnly? tarih)
         {
-            List<Randevu> randevular = yetkiliMi() ? randevuServis.randevuListele() : randevuServis.kullaniciRandevulariListele(kullaniciId());
+            List<Randevu> randevular;   
+            if (User.IsInRole("Admin"))
+                randevular = randevuServis.randevuListele();
+            else if (User.IsInRole("Veteriner"))
+            {
+                var vid = benimVeterinerId();
+                randevular = randevuServis.randevuListele().Where(r => vid != null && r.veterinerId == vid).ToList();
+            }
+            else
+                randevular = randevuServis.kullaniciRandevulariListele(kullaniciId());
 
             if (!string.IsNullOrEmpty(durum))
             {
@@ -85,7 +94,7 @@ namespace WebProgramlamaProje.Controllers
                 return NotFound();
 
 
-            if (!yetkiliMi() && !randevuServis.randevuKullanicininMi(id, kullaniciId()))
+            if (!randevuYonetebilirMi(id) && !randevuServis.randevuKullanicininMi(id, kullaniciId()))     
                 return Forbid();
 
             return Ok(dtoyaCevir(new List<Randevu> { randevu })[0]);
@@ -130,7 +139,11 @@ namespace WebProgramlamaProje.Controllers
         public IActionResult onayla(int id)
         {
             if (randevuServis.randevuGetir(id) == null)
-                return NotFound();                                                 
+                return NotFound();
+
+            if (!randevuYonetebilirMi(id))  
+                return Forbid();
+
             try
             {
                 var durum = randevuServis.onayla(id);
@@ -148,6 +161,11 @@ namespace WebProgramlamaProje.Controllers
         {
             if (randevuServis.randevuGetir(id) == null)
                 return NotFound();
+
+            if (!randevuYonetebilirMi(id))   
+                return Forbid();
+
+
             try
             {
                 var durum = randevuServis.tamamla(id);
@@ -165,7 +183,7 @@ namespace WebProgramlamaProje.Controllers
             if (randevuServis.randevuGetir(id) == null)
                 return NotFound();
 
-            if (!yetkiliMi() && !randevuServis.randevuKullanicininMi(id, kullaniciId()))
+            if (!randevuYonetebilirMi(id) && !randevuServis.randevuKullanicininMi(id, kullaniciId())) 
                 return Forbid();
 
             try
@@ -177,6 +195,25 @@ namespace WebProgramlamaProje.Controllers
             {
                 return Conflict(new { hata = ex.Message });
             }
+        }
+
+        private int? benimVeterinerId()
+        {
+            return veterinerServis.kullanicininVeterinerId(kullaniciId());
+        }
+
+        private bool randevuYonetebilirMi(int randevuId)
+        {
+            if (User.IsInRole("Admin"))
+                return true;
+
+            if (User.IsInRole("Veteriner"))
+            {
+                var randevu = randevuServis.randevuGetir(randevuId);
+                var vid = benimVeterinerId();
+                return randevu != null && vid != null && randevu.veterinerId == vid;
+            }
+            return false;
         }
     }
 }

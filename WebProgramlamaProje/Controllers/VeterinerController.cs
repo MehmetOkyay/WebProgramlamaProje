@@ -1,6 +1,8 @@
 ﻿using Microsoft.AspNetCore.Authorization;
 using Microsoft.AspNetCore.Mvc;
 using WebProgramlamaProje.Models;
+using Microsoft.AspNetCore.Identity;
+using Microsoft.AspNetCore.Mvc.Rendering;
 using WebProgramlamaProje.Service;
 
 namespace WebProgramlamaProje.Controllers
@@ -10,10 +12,12 @@ namespace WebProgramlamaProje.Controllers
     {
         private IVeterinerServis veterinerServis;
         private IHizmetServis hizmetServis;
-        public VeterinerController(IVeterinerServis veterinerServis, IHizmetServis hizmetServis)
+        private UserManager<IdentityUser> kullaniciYoneticisi;
+        public VeterinerController(IVeterinerServis veterinerServis, IHizmetServis hizmetServis, UserManager<IdentityUser> kullaniciYoneticisi)
         {
             this.veterinerServis = veterinerServis;
             this.hizmetServis = hizmetServis;
+            this.kullaniciYoneticisi = kullaniciYoneticisi;
         }
 
         public IActionResult Index()
@@ -24,6 +28,7 @@ namespace WebProgramlamaProje.Controllers
         [HttpGet]
         public IActionResult veterinerEkle()
         {
+            kullaniciListesiDoldur();
             return View();
         }
 
@@ -31,8 +36,12 @@ namespace WebProgramlamaProje.Controllers
         [ValidateAntiForgeryToken]
         public IActionResult veterinerEkle(Veteriner veteriner)
         {
-            if (!ModelState.IsValid)
+            if (!ModelState.IsValid) 
+            {
+                kullaniciListesiDoldur();
                 return View(veteriner);
+            }
+
 
             veterinerServis.veterinerEkle(veteriner);
             return RedirectToAction("Index");
@@ -44,6 +53,8 @@ namespace WebProgramlamaProje.Controllers
             var veteriner = veterinerServis.veterinerGetir(id);
             if (veteriner == null)
                 return NotFound();
+
+            kullaniciListesiDoldur();
             return View(veteriner);
         }
 
@@ -55,7 +66,10 @@ namespace WebProgramlamaProje.Controllers
                 return NotFound();
 
             if (!ModelState.IsValid)
+            {
+                kullaniciListesiDoldur();
                 return View(veteriner);
+            }
 
             veterinerServis.veterinerGuncelle(veteriner);
             return RedirectToAction("Index");
@@ -139,6 +153,15 @@ namespace WebProgramlamaProje.Controllers
             }
 
             return RedirectToAction("Index");
+        }
+
+
+        private void kullaniciListesiDoldur()
+        {
+            var kullanicilar = kullaniciYoneticisi.GetUsersInRoleAsync("Veteriner").Result;
+            ViewBag.veterinerKullanicilari = kullanicilar
+                .Select(k => new SelectListItem { Value = k.Id, Text = k.Email })
+                .ToList();
         }
     }
 }

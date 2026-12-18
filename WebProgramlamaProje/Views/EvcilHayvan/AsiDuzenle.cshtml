@@ -1,0 +1,37 @@
+﻿@model WebProgramlamaProje.Models.AsiKaydi
+
+<h2>Aşı Kaydını Düzenle</h2>
+
+<form asp-action="asiDuzenle" asp-route-hayvanId="@ViewBag.hayvanId" asp-route-asiId="@Model.id" method="post">
+    <div asp-validation-summary="ModelOnly" class="text-danger"></div>
+
+    <div class="mb-3">
+        <label asp-for="asiAdi" class="form-label"></label>
+        <input asp-for="asiAdi" class="form-control" maxlength="100" />
+        <span asp-validation-for="asiAdi" class="text-danger"></span>
+    </div>
+    <div class="mb-3">
+        <label asp-for="asiTarihi" class="form-label"></label>
+        <input asp-for="asiTarihi" type="date" class="form-control"
+               value="@Model.asiTarihi.ToString("yyyy-MM-dd")" />
+        <span asp-validation-for="asiTarihi" class="text-danger"></span>
+    </div>
+    <div class="mb-3">
+        <label asp-for="sonrakiAsiTarihi" class="form-label"></label>
+        <input asp-for="sonrakiAsiTarihi" type="date" class="form-control"
+               value="@(Model.sonrakiAsiTarihi == default ? "" : Model.sonrakiAsiTarihi.ToString("yyyy-MM-dd"))" />
+        <span asp-validation-for="sonrakiAsiTarihi" class="text-danger"></span>
+    </div>
+    <div class="mb-3">
+        <label asp-for="aciklama" class="form-label"></label>
+        <input asp-for="aciklama" class="form-control" maxlength="300" />
+        <span asp-validation-for="aciklama" class="text-danger"></span>
+    </div>
+
+    <button type="submit" class="btn btn-success">Güncelle</button>
+    <a class="btn btn-secondary" asp-action="Index">Vazgeç</a>
+</form>
+
+@section Scripts {
+    <partial name="_ValidationScriptsPartial" />
+}

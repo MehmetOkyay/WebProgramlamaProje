@@ -28,6 +28,7 @@ namespace WebProgramlamaProje.Service
                 mevcutVeteriner.ad = veteriner.ad;
                 mevcutVeteriner.soyad = veteriner.soyad;
                 mevcutVeteriner.uzmanlikAlani = veteriner.uzmanlikAlani;
+                mevcutVeteriner.kullaniciId = veteriner.kullaniciId;
 
                 context.SaveChanges();
             }
@@ -130,6 +131,12 @@ namespace WebProgramlamaProje.Service
                 return context.MusaitZamanlar.Where(m => m.veterinerId == veterinerId && m.tarih >= baslangicTarihi && m.tarih <= bitisTarihi).ToList();
             }
             throw new Exception("Veteriner bulunamadı");
+        }
+
+        public int? kullanicininVeterinerId(string kullaniciId)
+        {
+            var veteriner = context.Veterinerler.FirstOrDefault(v => v.kullaniciId == kullaniciId);
+            return veteriner?.id;
         }
     }
 }

@@ -78,7 +78,7 @@
                     {
                         <table class="table table-sm">
                             <thead>
-                                <tr><th>Aşı</th><th>Yapıldığı tarih</th><th>Sonraki doz</th><th>Açıklama</th></tr>
+                                <tr><th>Aşı</th><th>Yapıldığı tarih</th><th>Sonraki doz</th><th>Açıklama</th><th></th></tr>
                             </thead>
                             <tbody>
                                 @foreach (var a in h.asiKayitlari.OrderByDescending(x => x.asiTarihi))
@@ -88,6 +88,13 @@
                                         <td>@a.asiTarihi.ToString("dd.MM.yyyy")</td>
                                         <td>@(a.sonrakiAsiTarihi == default ? "-" : a.sonrakiAsiTarihi.ToString("dd.MM.yyyy"))</td>
                                         <td>@(string.IsNullOrEmpty(a.aciklama) ? "-" : a.aciklama)</td>
+                                        <td>
+                                            <a class="btn btn-sm btn-outline-warning" asp-action="asiDuzenle" asp-route-hayvanId="@h.id" asp-route-asiId="@a.id">Düzenle</a>
+                                            <form asp-action="asiSil" asp-route-hayvanId="@h.id" asp-route-asiId="@a.id" method="post" class="d-inline"
+                                                  onsubmit="return confirm('Aşı kaydı silinsin mi?');">
+                                                <button type="submit" class="btn btn-sm btn-outline-danger">Sil</button>
+                                            </form>
+                                        </td>
                                     </tr>
                                 }
                             </tbody>

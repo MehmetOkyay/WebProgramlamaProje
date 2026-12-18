@@ -445,6 +445,9 @@ namespace WebProgramlamaProje.Migrations
                         .HasMaxLength(50)
                         .HasColumnType("TEXT");
 
+                    b.Property<string>("kullaniciId")
+                        .HasColumnType("TEXT");
+
                     b.Property<string>("soyad")
                         .IsRequired()
                         .HasMaxLength(50)

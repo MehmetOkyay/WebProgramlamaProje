@@ -95,19 +95,16 @@ namespace WebProgramlamaProje.Service
                 }
             }
             return asiKaydi;
-        }   
+        }
 
         public void asiKaydiSil(int evcilHayvanId, int asiKaydiId)
         {
             var evcilHayvan = evcilHayvanGetir(evcilHayvanId);
-            var asiKaydi = context.AsiKayitlari.FirstOrDefault(a => a.id == asiKaydiId);
-            if (evcilHayvan != null)
+            var asiKaydi = evcilHayvan?.asiKayitlari.FirstOrDefault(a => a.id == asiKaydiId);  
+            if (asiKaydi != null)
             {
-                if (asiKaydi != null)
-                {
-                    context.AsiKayitlari.Remove(asiKaydi);
-                    context.SaveChanges();
-                }
+                context.AsiKayitlari.Remove(asiKaydi);
+                context.SaveChanges();
             }
         }
 

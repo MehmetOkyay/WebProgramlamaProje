@@ -92,6 +92,40 @@ namespace WebProgramlamaProje.Mcp
                 }).ToList();
         }
 
+
+        [McpServerTool(Name = "asi_takvimi")]
+        [Description("Kullanıcının kendi evcil hayvanının geçmiş ve yaklaşan aşılarını döner.")]
+        public object asiTakvimi([Description("Evcil hayvanın adı")] string hayvanAdi)
+        {
+            var hayvan = evcilHayvanServis.kullanicininHayvanlariniListele(kullaniciId())
+                .FirstOrDefault(h => string.Equals(h.ad, hayvanAdi, StringComparison.OrdinalIgnoreCase));
+
+            if (hayvan == null)
+                return "Bu isimde size ait bir hayvan bulunamadı.";
+
+            var bugun = DateTime.Today;
+
+            var gecmis = hayvan.asiKayitlari
+                .Where(a => a.asiTarihi.Date <= bugun)
+                .OrderBy(a => a.asiTarihi)
+                .Select(a => new { a.asiAdi, tarih = a.asiTarihi.ToString("yyyy-MM-dd") })
+                .ToList();
+
+            var yaklasan = hayvan.asiKayitlari
+                .Where(a => a.sonrakiAsiTarihi != default && a.sonrakiAsiTarihi.Date >= bugun)
+                .OrderBy(a => a.sonrakiAsiTarihi)
+                .Select(a => new
+                {
+                    a.asiAdi,
+                    sonrakiDoz = a.sonrakiAsiTarihi.ToString("yyyy-MM-dd"),
+                    kalanGun = (a.sonrakiAsiTarihi.Date - bugun).Days
+                })
+                .ToList();
+
+            return new { hayvan = hayvan.ad, gecmisAsilar = gecmis, yaklasanAsilar = yaklasan };
+        }
+
+
         [McpServerTool(Name = "randevu_olustur")]
         [Description("Kullanıcının kendi hayvanı için yeni randevu oluşturur. Randevu 'Beklemede' durumunda açılır.")]
         public object randevuOlustur([Description("Hayvanın id'si (kullanıcıya ait olmalı)")] int evcilHayvanId, [Description("Veteriner id")] int veterinerId, [Description("Hizmet id")] int hizmetId, [Description("Tarih, örn. 2026-12-21")] string tarih, [Description("Başlangıç saati, örn. 10:00")] string baslangicSaati, [Description("İsteğe bağlı açıklama")] string? aciklama = null)

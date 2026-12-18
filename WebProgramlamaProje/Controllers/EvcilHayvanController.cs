@@ -128,5 +128,57 @@ namespace WebProgramlamaProje.Controllers
             
             return RedirectToAction("Index");
         }
+
+        [HttpGet]
+        public IActionResult asiDuzenle(int hayvanId, int asiId)
+        {
+            var kullaniciId = kullaniciYoneticisi.GetUserId(User)!;
+            var hayvan = evcilHayvanServis.kullanicininHayvaniniGetir(hayvanId, kullaniciId);
+            if (hayvan == null)
+                return Forbid();
+
+            var asi = hayvan.asiKayitlari.FirstOrDefault(a => a.id == asiId);
+            if (asi == null)
+                return NotFound();
+
+            ViewBag.hayvanId = hayvanId;
+            return View(asi);
+        }
+
+        [HttpPost]
+        [ValidateAntiForgeryToken]
+        public IActionResult asiDuzenle(int hayvanId, int asiId, AsiKaydi asi)
+        {
+            var kullaniciId = kullaniciYoneticisi.GetUserId(User)!;
+            if (evcilHayvanServis.kullanicininHayvaniniGetir(hayvanId, kullaniciId) == null)
+                return Forbid();
+
+            if (asi.sonrakiAsiTarihi != default && asi.sonrakiAsiTarihi < asi.asiTarihi)
+                ModelState.AddModelError("sonrakiAsiTarihi", "Sonraki aşı tarihi mevcut aşı tarihinden önce olamaz.");
+
+            if (!ModelState.IsValid)
+            {
+                ViewBag.hayvanId = hayvanId;
+                return View(asi);
+            }
+
+            asi.id = asiId;
+            evcilHayvanServis.asiKaydiGuncelle(hayvanId, asi);
+            TempData["basarili"] = "Aşı kaydı güncellendi.";
+            return RedirectToAction("Index");
+        }
+
+        [HttpPost]
+        [ValidateAntiForgeryToken]
+        public IActionResult asiSil(int hayvanId, int asiId)
+        {
+            var kullaniciId = kullaniciYoneticisi.GetUserId(User)!;
+            if (evcilHayvanServis.kullanicininHayvaniniGetir(hayvanId, kullaniciId) == null)
+                return Forbid();
+
+            evcilHayvanServis.asiKaydiSil(hayvanId, asiId);
+            TempData["basarili"] = "Aşı kaydı silindi.";
+            return RedirectToAction("Index");
+        }
     }
 }
